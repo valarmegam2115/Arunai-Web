@@ -2,7 +2,7 @@ import React from 'react';
 
 const CourseList = ({ title, courses }) => {
   return (
-    <div className="min-h-[60vh] bg-[#fafafa] pt-46 pb-16 flex justify-center">
+    <div className="min-h-[60vh] bg-[#fafafa] pt-6 pb-16 flex justify-center">
       <div className="w-[90%] max-w-[1150px] shadow-sm rounded-lg bg-white overflow-hidden border border-gray-100">
         <div className="bg-[#7393B3] py-4 text-center">
           <h2 className="text-[18px] sm:text-[20px] font-bold text-black tracking-wide">{title}</h2>

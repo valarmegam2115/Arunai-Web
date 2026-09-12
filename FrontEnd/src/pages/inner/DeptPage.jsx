@@ -1,3 +1,4 @@
+import { API_URL } from "../../utils/api";
 import React, { useState, useEffect } from 'react'
 import InnerPageLayout from '../../components/InnerPageLayout'
 import { PageHeader, SectionBlock, BodyText, BannerImage, CourseChip, BulletList } from '../../components/blocks'
@@ -57,7 +58,7 @@ const DeptPage = ({ slug, subpage }) => {
       setLoading(true)
       setError(null)
       try {
-        const res = await fetch(`http://localhost:5000/api/departments/${slug}`)
+        const res = await fetch(`${API_URL}/api/departments/${slug}`)
         const data = await res.json()
         if (data.success) {
           setDept(data.data)
@@ -341,7 +342,7 @@ const DeptPage = ({ slug, subpage }) => {
               <div key={i} className="bg-white border border-slate-200 rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
                 <div className="h-48 bg-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100 relative group">
                   <img
-                    src={f.image_url && f.image_url !== '/default-avatar.png' ? (f.image_url.startsWith('/') ? `http://localhost:5000${f.image_url}` : f.image_url) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'}
+                    src={f.image_url && f.image_url !== '/default-avatar.png' ? (f.image_url.startsWith('/') ? `${API_URL}${f.image_url}` : f.image_url) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'}
                     alt={f.name}
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
                     onError={(e) => {
@@ -434,7 +435,7 @@ const DeptPage = ({ slug, subpage }) => {
                       <div key={i} className="bg-white border border-slate-200 rounded-[24px] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col">
                         <div className="h-48 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100">
                           <img
-                            src={inf.image_url.startsWith('/') ? `http://localhost:5000${inf.image_url}` : inf.image_url}
+                            src={inf.image_url.startsWith('/') ? `${API_URL}${inf.image_url}` : inf.image_url}
                             alt={inf.name}
                             className="w-full h-full object-cover"
                             onError={(e) => {
@@ -541,7 +542,7 @@ const DeptPage = ({ slug, subpage }) => {
                       {act.image_url ? (
                         <div className="w-full sm:w-[200px] flex-shrink-0 bg-slate-100">
                           <img
-                            src={act.image_url.startsWith('/') ? `http://localhost:5000${act.image_url}` : act.image_url}
+                            src={act.image_url.startsWith('/') ? `${API_URL}${act.image_url}` : act.image_url}
                             alt={act.title}
                             className="w-full h-full object-cover min-h-[160px]"
                             onError={(e) => { e.target.style.display = 'none'; }}
@@ -608,7 +609,7 @@ const DeptPage = ({ slug, subpage }) => {
                     className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
                   >
                     <img 
-                      src={ach.image_url.startsWith('/') ? `http://localhost:5000${ach.image_url}` : ach.image_url} 
+                      src={ach.image_url.startsWith('/') ? `${API_URL}${ach.image_url}` : ach.image_url} 
                       alt={ach.title}
                       className="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform duration-500"
                       onClick={() => setSelectedImage(ach.image_url)}
@@ -673,7 +674,7 @@ const DeptPage = ({ slug, subpage }) => {
                 >
                   <div className="h-44 overflow-hidden border-b border-slate-100 relative">
                     <img
-                      src={ach.image_url.startsWith('/') ? `http://localhost:5000${ach.image_url}` : ach.image_url}
+                      src={ach.image_url.startsWith('/') ? `${API_URL}${ach.image_url}` : ach.image_url}
                       alt={ach.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
                     />
@@ -719,7 +720,7 @@ const DeptPage = ({ slug, subpage }) => {
               onClick={(e) => e.stopPropagation()}
             >
               <img 
-                src={selectedImage.startsWith('/') ? `http://localhost:5000${selectedImage}` : selectedImage} 
+                src={selectedImage.startsWith('/') ? `${API_URL}${selectedImage}` : selectedImage} 
                 alt="Enlarged View"
                 className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl border border-white/10"
               />
@@ -764,7 +765,7 @@ const DeptPage = ({ slug, subpage }) => {
                       <div key={idx} className="bg-white border border-slate-200 rounded-[12px] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
                         <div className="h-32 overflow-hidden relative group">
                           <img 
-                            src={pl.image_or_file.startsWith('/') ? `http://localhost:5000${pl.image_or_file}` : pl.image_or_file} 
+                            src={pl.image_or_file.startsWith('/') ? `${API_URL}${pl.image_or_file}` : pl.image_or_file} 
                             alt={`Placement ${pl.academic_year}`} 
                             className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
                           />
@@ -820,7 +821,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <div className="w-20 h-20 rounded-full mx-auto border border-slate-200 overflow-hidden shadow-sm mb-4 flex items-center justify-center bg-blue-50/50">
                           {item.image_url ? (
                             <img 
-                              src={item.image_url.startsWith('/') ? `http://localhost:5000${item.image_url}` : item.image_url} 
+                              src={item.image_url.startsWith('/') ? `${API_URL}${item.image_url}` : item.image_url} 
                               alt={item.name} 
                               className="w-full h-full object-cover"
                             />
@@ -903,7 +904,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <div className="w-20 h-20 rounded-full mx-auto border border-slate-200 overflow-hidden shadow-sm mb-4 flex items-center justify-center bg-blue-50/50">
                           {item.image_url ? (
                             <img 
-                              src={item.image_url.startsWith('/') ? `http://localhost:5000${item.image_url}` : item.image_url} 
+                              src={item.image_url.startsWith('/') ? `${API_URL}${item.image_url}` : item.image_url} 
                               alt={item.name} 
                               className="w-full h-full object-cover"
                             />

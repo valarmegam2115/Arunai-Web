@@ -1,3 +1,4 @@
+import { API_URL } from "../../../utils/api";
 import React, { useState, useEffect } from 'react'
 import InnerPageLayout from '../../../components/InnerPageLayout'
 import { PageHeader, SectionBlock } from '../../../components/blocks'
@@ -10,7 +11,7 @@ const CodeOfConduct = () => {
   useEffect(() => {
     const fetchConducts = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/code-of-conduct')
+        const res = await fetch(`${API_URL}/api/code-of-conduct`)
         const data = await res.json()
         if (data.success) {
           setConducts(data.data)

@@ -1,3 +1,4 @@
+import { API_URL } from "../../../utils/api";
 import React, { useState, useEffect } from 'react';
 import InnerPageLayout from '../../../components/InnerPageLayout';
 import { PageHeader, SectionBlock } from '../../../components/blocks';
@@ -14,7 +15,7 @@ const ApprovalLayout = ({ title, category }) => {
   const fetchDocuments = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/documents');
+      const res = await fetch(`${API_URL}/api/documents`);
       const data = await res.json();
       if (data.success) {
         const filteredDocs = data.data.filter(doc => doc.category === category);

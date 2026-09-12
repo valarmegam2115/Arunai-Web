@@ -1,3 +1,4 @@
+import { API_URL } from "../../../utils/api";
 import React, { useState, useEffect } from 'react'
 import InnerPageLayout from '../../../components/InnerPageLayout'
 import { PageHeader, SectionBlock } from '../../../components/blocks'
@@ -12,8 +13,8 @@ const AcademicCouncil = () => {
     const fetchData = async () => {
       try {
         const [membersRes, meetingsRes] = await Promise.all([
-          fetch('http://localhost:5000/api/academic-council/members'),
-          fetch('http://localhost:5000/api/academic-council/meetings')
+          fetch(`${API_URL}/api/academic-council/members`),
+          fetch(`${API_URL}/api/academic-council/meetings`)
         ])
         const [membersData, meetingsData] = await Promise.all([
           membersRes.json(),

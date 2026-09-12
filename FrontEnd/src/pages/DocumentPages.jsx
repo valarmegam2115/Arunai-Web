@@ -1,3 +1,4 @@
+import { API_URL } from "../utils/api";
 import React, { useState, useEffect } from 'react';
 
 const DocumentSection = ({ category }) => {
@@ -7,7 +8,7 @@ const DocumentSection = ({ category }) => {
     useEffect(() => {
         const fetchDocs = async () => {
             try {
-                const res = await fetch('http://localhost:5000/api/documents');
+                const res = await fetch(`${API_URL}/api/documents`);
                 const data = await res.json();
                 if (data.success) {
                     // Filter by category

@@ -50,20 +50,20 @@ const SidebarLink = ({ item, currentPath, depth = 0 }) => {
   }
 
   return (
-    <li className="border-b border-white/10 last:border-0">
+    <li>
       <a
         href={item.path}
         onClick={handleClick}
         className={`
-          flex items-center gap-3 px-4 py-[11px] text-[15px] font-medium transition-all w
-          ${depth > 0 ? 'pl-10' : ''}
+          flex items-center gap-3 px-6 py-3.5 text-sm font-semibold transition-all duration-300 transform
+          ${depth > 0 ? 'pl-12' : ''}
           ${isActive
-            ? 'bg-[#374574] text-white border-l-4 border-[#f5c518]'
-            : 'text-white hover:bg-[#374574] hover:text-white border-l-4 border-transparent'
+            ? 'bg-[#002280]/60 text-white border-l-4 border-[#fcae1e] pl-5'
+            : 'text-slate-300 hover:bg-[#031544] hover:text-[#fcae1e] hover:translate-x-1 border-l-4 border-transparent'
           }
         `}
       >
-        <span className="flex-shrink-0 text-[#f5c518]">
+        <span className={`flex-shrink-0 transition-colors duration-300 ${isActive ? 'text-[#fcae1e]' : 'text-slate-400 group-hover:text-[#fcae1e]'}`}>
           {depth > 0
             ? <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             : icon
@@ -80,7 +80,7 @@ const SidebarLink = ({ item, currentPath, depth = 0 }) => {
         )}
       </a>
       {hasChildren && isOpen && (
-        <ul>
+        <ul className="divide-y divide-white/5 bg-[#00144d]/50">
           {item.children.map(child => (
             <SidebarLink key={child.path} item={child} currentPath={currentPath} depth={depth + 1} />
           ))}
@@ -108,21 +108,21 @@ const InnerPageLayout = ({
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-24 lg:pt-[176px] pb-16">
+    <div className="min-h-screen bg-slate-50 pt-[110px] lg:pt-[40px] pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row gap-6 items-start">
 
           {/* ── Sidebar ──────────────────────────── */}
-          <aside className="hidden lg:block w-[280px] flex-shrink-0 sticky top-[160px] ">
+          <aside className="hidden lg:block w-[280px] flex-shrink-0 sticky top-[120px] bg-[#001a66] rounded-2xl overflow-hidden shadow-[0_10px_30px_-10px_rgba(0,26,102,0.15)] border border-[#00144d]">
             {/* Header */}
-            <div className={`${headerColor} px-4 py-3 rounded-t`}>
-              <h2 className="text-[16px] font-extrabold uppercase tracking-wider text-[#001a66] text-center">
+            <div className="bg-gradient-to-r from-[#fcae1e] to-[#e09810] px-6 py-4.5 text-center border-b border-[#fcae1e]/20">
+              <h2 className="text-[15px] font-extrabold text-[#001a66] uppercase tracking-[0.2em]">
                 {sidebarTitle}
               </h2>
             </div>
             {/* Links */}
-            <nav className="bg-[#0d2060] rounded-b shadow-lg">
-              <ul className="py-1">
+            <nav className="bg-[#001a66]">
+              <ul className="divide-y divide-white/5">
                 {sidebarLinks.map(item => (
                   <SidebarLink key={item.path} item={item} currentPath={currentPath} />
                 ))}
@@ -131,19 +131,19 @@ const InnerPageLayout = ({
           </aside>
 
           {/* ── Mobile Sidebar Toggle ───────────── */}
-          <div className="lg:hidden w-full mb-4">
+          <div className="lg:hidden w-full mb-4 bg-[#001a66] rounded-2xl overflow-hidden shadow-lg border border-[#00144d]">
             <button
               onClick={() => setMobileOpen(o => !o)}
-              className="flex w-full items-center justify-between rounded bg-[#0d2060] px-4 py-3 text-white"
+              className="flex w-full items-center justify-between bg-gradient-to-r from-[#fcae1e] to-[#e09810] px-6 py-4 text-[#001a66] font-extrabold uppercase tracking-[0.2em]"
             >
-              <span className="font-bold tracking-wide">{sidebarTitle}</span>
+              <span className="text-sm">{sidebarTitle}</span>
               <svg className={`h-5 w-5 transition-transform ${mobileOpen ? 'rotate-180' : ''}`} fill="currentColor" viewBox="0 0 24 24">
                 <path d="M7 10l5 5 5-5z" />
               </svg>
             </button>
             {mobileOpen && (
-              <nav className="bg-[#0d2060] rounded-b shadow-lg">
-                <ul className="py-1">
+              <nav className="bg-[#001a66]">
+                <ul className="divide-y divide-white/5">
                   {sidebarLinks.map(item => (
                     <SidebarLink key={item.path} item={item} currentPath={currentPath} />
                   ))}

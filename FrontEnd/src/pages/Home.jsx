@@ -1,3 +1,4 @@
+import { API_URL } from "../utils/api";
 import React, { useEffect, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination, Autoplay } from 'swiper/modules'
@@ -276,7 +277,7 @@ const Home = ({ showHero = false }) => {
 
     const fetchNews = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/news');
+        const res = await fetch(`${API_URL}/api/news`);
         const data = await res.json();
         if (data.success) {
           const news = data.data.filter(item => item.category === 'news');
@@ -296,7 +297,7 @@ const Home = ({ showHero = false }) => {
 
     const fetchOurEvents = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/our-events');
+        const res = await fetch(`${API_URL}/api/our-events`);
         const data = await res.json();
         if (data.success) {
           setEvents(data.data);
@@ -308,7 +309,7 @@ const Home = ({ showHero = false }) => {
 
     const fetchExtraCurricular = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/extra-curricular');
+        const res = await fetch(`${API_URL}/api/extra-curricular`);
         const data = await res.json();
         if (data.success) {
           setExtraCurricularActivities(data.data);

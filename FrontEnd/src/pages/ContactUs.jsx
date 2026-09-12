@@ -5,7 +5,7 @@ import { FaEnvelope, FaPhoneAlt } from "react-icons/fa";
 const ContactUs = () => {
   return (
     <>
-      <section className="bg-[#00186B] pt-24 md:pt-[190px] pb-12 md:pb-24 px-4 relative">
+      <section className="bg-[#00186B] pt-24 md:pt-32 lg:pt-[180px] pb-12 md:pb-24 px-4 relative">
         <h2 className="text-center text-white text-3xl sm:text-5xl font-black uppercase tracking-wider mb-8">
           CONTACT US
         </h2>

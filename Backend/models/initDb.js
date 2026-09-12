@@ -80,6 +80,21 @@ const initialAcademicCouncilMembers = [
   { sno: 27, name: 'Dr. J. Vinoth Arulraj', designation: 'Assistant Professor, Biotechnology', category: 'Member Secretary \u2013 Nominated by the Principal' }
 ];
 
+const initialIqacMembers = [
+  { sno: 1, name: 'Dr. C. Elanchezhian', designation: 'Principal', role: 'Chairperson' },
+  { sno: 2, name: 'Dr. R. Sathiyaseelan', designation: 'Registrar', role: 'Management Representative' },
+  { sno: 3, name: 'Mr. R. Praveen Kumar', designation: 'Asso. Prof./BT', role: 'Coordinator' },
+  { sno: 4, name: 'Dr. S. Sivakumar', designation: 'Head/EEE', role: 'Member' },
+  { sno: 5, name: 'Dr. S. Elango', designation: 'Head/ECE', role: 'Member' },
+  { sno: 6, name: 'Dr. S. Sivarasnakumar', designation: 'Head/Chemical', role: 'Member' },
+  { sno: 7, name: 'Mrs. Radhika', designation: 'Asst Prof/Phy', role: 'Member' },
+  { sno: 8, name: 'Dr. S. Ramamoorthy', designation: 'Prof./HAS', role: 'Member' },
+  { sno: 9, name: 'Mr. Seenuvasan', designation: 'Cashier/Admin Office', role: 'Member' },
+  { sno: 10, name: 'Dr. K. Kamalakannan', designation: 'PED', role: 'Member' },
+  { sno: 11, name: 'Mr. Ponnusamy', designation: 'Advocate/Tiruvannamalai', role: 'Member' },
+  { sno: 12, name: 'Mr. S. Naveen Kumar', designation: 'Student/II Yr-M.Tech/BT', role: 'Member' }
+];
+
 const initialAcademicCouncilMeetings = [
   { title: 'Academic Council Meeting \u2013 1', file_url: '#', display_order: 1 },
   { title: 'Academic Council Meeting \u2013 2', file_url: '#', display_order: 2 },
@@ -90,6 +105,21 @@ const initialCodeOfConductData = [
   { title: 'HR Manual', file_url: '#', display_order: 1 },
   { title: 'Faculty Code Book', file_url: '#', display_order: 2 },
   { title: 'Student Code Book', file_url: '#', display_order: 3 }
+];
+
+const initialGalleryData = [
+  { category: 'AECOFEST 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
+  { category: 'AECOFEST 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
+  { category: 'AECOFEST 2026', media_type: 'video', media_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ' },
+  { category: 'Achievers Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
+  { category: 'Sports Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_sports_day.png' },
+  { category: 'Project Expo 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/project_expo_presentation.png' },
+  { category: 'Women\'s Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
+  { category: 'Republic Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_sports_day.png' },
+  { category: 'Alumni Meet 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
+  { category: 'Freshers Day 2025', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
+  { category: 'Graduation Day 2025', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_graduation_day.png' },
+  { category: 'CREATOR 25', media_type: 'photo', media_url: 'http://localhost:5000/uploads/project_expo_presentation.png' }
 ];
 
 const initDb = async () => {
@@ -221,6 +251,49 @@ const initDb = async () => {
                 );
             }
             console.log('documents seeded successfully.');
+        }
+
+        // Seed UGC documents if not present
+        const { rows: ugcRows } = await db.query(`SELECT COUNT(*) FROM documents WHERE category = 'UGC'`);
+        if (parseInt(ugcRows[0].count) === 0) {
+            console.log('Seeding UGC documents...');
+            const ugcDocs = [
+                { category: 'UGC', title: 'Arunai Deemed to be University Application', file_url: 'http://localhost:5000/uploads/arunai-deemed-to-be-university-application.pdf' },
+                { category: 'UGC', title: 'Trust Deed with Members', file_url: 'http://localhost:5000/uploads/trust-deed-with-members.pdf' },
+                { category: 'UGC', title: 'Trust Deed', file_url: 'http://localhost:5000/uploads/trust-deed.pdf' },
+                { category: 'UGC', title: 'Trust Members', file_url: 'http://localhost:5000/uploads/trust-members.pdf' },
+                { category: 'UGC', title: 'List of Unique Programs', file_url: 'http://localhost:5000/uploads/list-of-unique-programs.pdf' },
+                { category: 'UGC', title: 'Justification for the programmes', file_url: 'http://localhost:5000/uploads/justification-for-the-programmes.pdf' },
+                { category: 'UGC', title: 'Arunai - Detailed Project Report', file_url: 'http://localhost:5000/uploads/arunai-detailed-project-report.pdf' },
+                { category: 'UGC', title: 'Arunai DU Syllabus', file_url: 'http://localhost:5000/uploads/arunai-du-syllabus.pdf' },
+                { category: 'UGC', title: 'MoA', file_url: 'http://localhost:5000/uploads/moa.pdf' },
+                { category: 'UGC', title: 'NoC Acknowledgements', file_url: 'http://localhost:5000/uploads/noc-acknowledgements.pdf' },
+                { category: 'UGC', title: 'Affidavit', file_url: 'http://localhost:5000/uploads/affidavit.pdf' }
+            ];
+            for (const item of ugcDocs) {
+                await db.query(
+                    `INSERT INTO documents (category, title, file_url) VALUES ($1, $2, $3)`,
+                    [item.category, item.title, item.file_url]
+                );
+            }
+            console.log('UGC documents seeded successfully.');
+        }
+
+        // Seed NISP documents if not present
+        const { rows: nispRows } = await db.query(`SELECT COUNT(*) FROM documents WHERE category = 'NISP'`);
+        if (parseInt(nispRows[0].count) === 0) {
+            console.log('Seeding NISP documents...');
+            const nispDocs = [
+                { category: 'NISP', title: 'AEC Innovation and Startup Policy', file_url: 'http://localhost:5000/uploads/AEC_innovation_and_startup_policy.pdf' },
+                { category: 'NISP', title: 'Startup Policy 2019', file_url: 'http://localhost:5000/uploads/startup_policy_2019.pdf' }
+            ];
+            for (const item of nispDocs) {
+                await db.query(
+                    `INSERT INTO documents (category, title, file_url) VALUES ($1, $2, $3)`,
+                    [item.category, item.title, item.file_url]
+                );
+            }
+            console.log('NISP documents seeded successfully.');
         }
 
         // Create academic_calendars table
@@ -661,6 +734,78 @@ const initDb = async () => {
             );
             console.log('Computer Science and Business Systems department inserted successfully.');
         }
+
+        // Create iqac_members table
+        const createIqacMembersTableQuery = `
+            CREATE TABLE IF NOT EXISTS iqac_members (
+                id SERIAL PRIMARY KEY,
+                sno INTEGER NOT NULL,
+                name VARCHAR(255) NOT NULL,
+                designation TEXT NOT NULL,
+                role VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `;
+        await db.query(createIqacMembersTableQuery);
+
+        // Seed iqac_members if empty
+        const { rows: iqacRows } = await db.query(`SELECT COUNT(*) FROM iqac_members`);
+        if (parseInt(iqacRows[0].count) === 0) {
+            console.log('Seeding iqac_members table...');
+            for (const item of initialIqacMembers) {
+                await db.query(
+                    `INSERT INTO iqac_members (sno, name, designation, role) VALUES ($1, $2, $3, $4)`,
+                    [item.sno, item.name, item.designation, item.role]
+                );
+            }
+            console.log('iqac_members seeded successfully.');
+        }
+
+        // Create iqac_settings table
+        const createIqacSettingsTableQuery = `
+            CREATE TABLE IF NOT EXISTS iqac_settings (
+                key VARCHAR(50) PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+        `;
+        await db.query(createIqacSettingsTableQuery);
+
+        // Seed default title if not exists
+        await db.query(`
+            INSERT INTO iqac_settings (key, value)
+            VALUES ('title', 'IQAC Members (2025-27)')
+            ON CONFLICT (key) DO NOTHING
+        `);
+        console.log('iqac_settings initialized successfully.');
+
+        // Create gallery table
+        const createGalleryTableQuery = `
+            CREATE TABLE IF NOT EXISTS gallery (
+                id SERIAL PRIMARY KEY,
+                category VARCHAR(100) NOT NULL,
+                media_type VARCHAR(20) NOT NULL,
+                media_url TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `;
+        await db.query(createGalleryTableQuery);
+
+        // Seed gallery if empty
+        const { rows: galleryRows } = await db.query(`SELECT COUNT(*) FROM gallery`);
+        if (parseInt(galleryRows[0].count) === 0) {
+            console.log('Seeding gallery table...');
+            for (const item of initialGalleryData) {
+                await db.query(
+                    `INSERT INTO gallery (category, media_type, media_url) VALUES ($1, $2, $3)`,
+                    [item.category, item.media_type, item.media_url]
+                );
+            }
+            console.log('gallery seeded successfully.');
+        }
+
+
+
+
 
     } catch (err) {
         console.error('Error initializing database:', err);

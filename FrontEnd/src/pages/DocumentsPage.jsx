@@ -1,3 +1,4 @@
+import { API_URL } from "../utils/api";
 import React, { useState, useEffect } from 'react';
 
 const DocumentsPage = () => {
@@ -10,7 +11,7 @@ const DocumentsPage = () => {
 
     const fetchDocuments = async () => {
         try {
-            const res = await fetch('http://localhost:5000/api/documents');
+            const res = await fetch(`${API_URL}/api/documents`);
             const data = await res.json();
             if (data.success) {
                 // Group documents by category

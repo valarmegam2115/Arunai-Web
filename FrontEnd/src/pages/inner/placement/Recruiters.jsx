@@ -1,3 +1,4 @@
+import { API_URL } from "../../../utils/api";
 import React, { useState, useEffect } from 'react';
 import InnerPageLayout from '../../../components/InnerPageLayout';
 import { PageHeader, SectionBlock } from '../../../components/blocks';
@@ -14,7 +15,7 @@ const Recruiters = () => {
 
   const fetchRecruiters = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/recruiters');
+      const res = await fetch(`${API_URL}/api/recruiters`);
       const data = await res.json();
       if (data.success) {
         setRecruiters(data.data);

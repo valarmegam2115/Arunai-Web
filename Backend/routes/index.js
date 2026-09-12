@@ -20,6 +20,8 @@ const codeOfConductRoutes = require('./codeOfConduct');
 const recruiterRoutes = require('./recruiterRoutes');
 const departmentRoutes = require('./department');
 const coeCircularRoutes = require('./coeCircularRoutes');
+const iqacRoutes = require('./iqac');
+const galleryRoutes = require('./gallery');
 
 router.use('/auth', authRoutes);
 router.use('/news', newsRoutes);
@@ -32,6 +34,8 @@ router.use('/code-of-conduct', codeOfConductRoutes);
 router.use('/recruiters', recruiterRoutes);
 router.use('/departments', departmentRoutes);
 router.use('/coe-circulars', coeCircularRoutes);
+router.use('/iqac', iqacRoutes);
+router.use('/gallery', galleryRoutes);
 
 const uploadRoutes = require('./upload');
 router.use('/upload', uploadRoutes);

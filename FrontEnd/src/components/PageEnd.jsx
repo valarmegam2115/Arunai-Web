@@ -1,8 +1,30 @@
 import React from 'react'
+import { navigateTo } from '../utils/router'
 
-const Footer = () => {
-  const quickLinks = ['Home', 'About Us', 'Facilities', 'Governing Body', 'Academic Council', 'Academic Calendar']
-  const exploreLinks = ['Alumni', 'Committees in AEC', 'Club and Societies', 'Research Advisory Committee', 'Research Centres', 'Mandatory Disclosure']
+const PageEnd = () => {
+  const quickLinks = [
+    { label: 'Home', path: '/' },
+    { label: 'About Us', path: '/about' },
+    { label: 'Facilities', path: '/facilities' },
+    { label: 'Governing Body', path: '/about/governing-body' },
+    { label: 'Academic Council', path: '/about/academic-council' },
+    { label: 'Academic Calendar', path: '/about/academic-calendar' }
+  ]
+
+  const exploreLinks = [
+    { label: 'Alumni', path: '#' },
+    { label: 'Committees in AEC', path: '#' },
+    { label: 'Club and Societies', path: '#' },
+    { label: 'Research Advisory Committee', path: '/research/advisory' },
+    { label: 'Research Centres', path: '/research/centres' },
+    { label: 'Mandatory Disclosure', path: '/approvals/MandatoryDisclosure' }
+  ]
+
+  const handleLinkClick = (e, path) => {
+    if (path === '#') return
+    e.preventDefault()
+    navigateTo(path)
+  }
 
   return (
     <footer className="bg-[#0a1e6e] text-white">
@@ -30,13 +52,14 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2">
               {quickLinks.map((link) => (
-                <li key={link}>
+                <li key={link.label}>
                   <a
-                    href="#"
+                    href={link.path}
+                    onClick={(e) => handleLinkClick(e, link.path)}
                     className="flex items-center gap-2 text-[13.5px] text-white/80 transition-colors duration-200 hover:text-[#e8b93a]"
                   >
                     <span className="text-[#e8b93a] text-xs">›</span>
-                    {link}
+                    {link.label}
                   </a>
                 </li>
               ))}
@@ -50,13 +73,14 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2">
               {exploreLinks.map((link) => (
-                <li key={link}>
+                <li key={link.label}>
                   <a
-                    href="#"
+                    href={link.path}
+                    onClick={(e) => handleLinkClick(e, link.path)}
                     className="flex items-center gap-2 text-[13.5px] text-white/80 transition-colors duration-200 hover:text-[#e8b93a]"
                   >
                     <span className="text-[#e8b93a] text-xs">›</span>
-                    {link}
+                    {link.label}
                   </a>
                 </li>
               ))}
@@ -140,9 +164,19 @@ const Footer = () => {
             </a>
           </div>
         </div>
+
+        {/* Dedicated Developer Line */}
+        <div className="border-t border-gray-100 py-3.5 text-center bg-white">
+          <div className="flex items-center justify-center gap-3 text-[14px] text-[#061a66] font-bold tracking-wide">
+            <span>Designed & Developed by</span>
+            <a href="https://praxire.com" target="_blank" rel="noopener noreferrer" className="inline-block transition-all duration-300 hover:opacity-85 hover:scale-105">
+              <img src="/logos/praxire.png" alt="Praxire Logo" className="h-[28px] object-contain" />
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   )
 }
 
-export default Footer
+export default PageEnd
