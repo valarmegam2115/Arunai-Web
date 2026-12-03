@@ -363,7 +363,7 @@ const Home = ({ showHero = false }) => {
           <section className="bg-[#ffffff] px-4 sm:px-6 py-12 sm:py-16 text-center text-slate-900">
             <div className="mx-auto max-w-7xl">
               <h2 className="text-[28px] sm:text-[44px] font-extrabold tracking-tight text-[#061a66] opacity-0 leading-tight">
-                Welcome to Arunai Engineering College - Test Deploy
+                Welcome to Arunai Engineering College
               </h2>
               <p className="mx-auto mt-6 sm:mt-8 max-w-7xl text-[16px] sm:text-[20px] leading-[1.8] sm:leading-[2.1] text-black opacity-0 text-justify sm:text-center">
 
