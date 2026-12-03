@@ -108,18 +108,18 @@ const initialCodeOfConductData = [
 ];
 
 const initialGalleryData = [
-  { category: 'AECOFEST 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
-  { category: 'AECOFEST 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
+  { category: 'AECOFEST 2026', media_type: 'photo', media_url: '/uploads/lighting_lamp_event.png' },
+  { category: 'AECOFEST 2026', media_type: 'photo', media_url: '/uploads/college_award_ceremony.png' },
   { category: 'AECOFEST 2026', media_type: 'video', media_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ' },
-  { category: 'Achievers Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
-  { category: 'Sports Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_sports_day.png' },
-  { category: 'Project Expo 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/project_expo_presentation.png' },
-  { category: 'Women\'s Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
-  { category: 'Republic Day 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_sports_day.png' },
-  { category: 'Alumni Meet 2026', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_award_ceremony.png' },
-  { category: 'Freshers Day 2025', media_type: 'photo', media_url: 'http://localhost:5000/uploads/lighting_lamp_event.png' },
-  { category: 'Graduation Day 2025', media_type: 'photo', media_url: 'http://localhost:5000/uploads/college_graduation_day.png' },
-  { category: 'CREATOR 25', media_type: 'photo', media_url: 'http://localhost:5000/uploads/project_expo_presentation.png' }
+  { category: 'Achievers Day 2026', media_type: 'photo', media_url: '/uploads/college_award_ceremony.png' },
+  { category: 'Sports Day 2026', media_type: 'photo', media_url: '/uploads/college_sports_day.png' },
+  { category: 'Project Expo 2026', media_type: 'photo', media_url: '/uploads/project_expo_presentation.png' },
+  { category: 'Women\'s Day 2026', media_type: 'photo', media_url: '/uploads/lighting_lamp_event.png' },
+  { category: 'Republic Day 2026', media_type: 'photo', media_url: '/uploads/college_sports_day.png' },
+  { category: 'Alumni Meet 2026', media_type: 'photo', media_url: '/uploads/college_award_ceremony.png' },
+  { category: 'Freshers Day 2025', media_type: 'photo', media_url: '/uploads/lighting_lamp_event.png' },
+  { category: 'Graduation Day 2025', media_type: 'photo', media_url: '/uploads/college_graduation_day.png' },
+  { category: 'CREATOR 25', media_type: 'photo', media_url: '/uploads/project_expo_presentation.png' }
 ];
 
 const initDb = async () => {
@@ -258,17 +258,17 @@ const initDb = async () => {
         if (parseInt(ugcRows[0].count) === 0) {
             console.log('Seeding UGC documents...');
             const ugcDocs = [
-                { category: 'UGC', title: 'Arunai Deemed to be University Application', file_url: 'http://localhost:5000/uploads/arunai-deemed-to-be-university-application.pdf' },
-                { category: 'UGC', title: 'Trust Deed with Members', file_url: 'http://localhost:5000/uploads/trust-deed-with-members.pdf' },
-                { category: 'UGC', title: 'Trust Deed', file_url: 'http://localhost:5000/uploads/trust-deed.pdf' },
-                { category: 'UGC', title: 'Trust Members', file_url: 'http://localhost:5000/uploads/trust-members.pdf' },
-                { category: 'UGC', title: 'List of Unique Programs', file_url: 'http://localhost:5000/uploads/list-of-unique-programs.pdf' },
-                { category: 'UGC', title: 'Justification for the programmes', file_url: 'http://localhost:5000/uploads/justification-for-the-programmes.pdf' },
-                { category: 'UGC', title: 'Arunai - Detailed Project Report', file_url: 'http://localhost:5000/uploads/arunai-detailed-project-report.pdf' },
-                { category: 'UGC', title: 'Arunai DU Syllabus', file_url: 'http://localhost:5000/uploads/arunai-du-syllabus.pdf' },
-                { category: 'UGC', title: 'MoA', file_url: 'http://localhost:5000/uploads/moa.pdf' },
-                { category: 'UGC', title: 'NoC Acknowledgements', file_url: 'http://localhost:5000/uploads/noc-acknowledgements.pdf' },
-                { category: 'UGC', title: 'Affidavit', file_url: 'http://localhost:5000/uploads/affidavit.pdf' }
+                { category: 'UGC', title: 'Arunai Deemed to be University Application', file_url: '/uploads/arunai-deemed-to-be-university-application.pdf' },
+                { category: 'UGC', title: 'Trust Deed with Members', file_url: '/uploads/trust-deed-with-members.pdf' },
+                { category: 'UGC', title: 'Trust Deed', file_url: '/uploads/trust-deed.pdf' },
+                { category: 'UGC', title: 'Trust Members', file_url: '/uploads/trust-members.pdf' },
+                { category: 'UGC', title: 'List of Unique Programs', file_url: '/uploads/list-of-unique-programs.pdf' },
+                { category: 'UGC', title: 'Justification for the programmes', file_url: '/uploads/justification-for-the-programmes.pdf' },
+                { category: 'UGC', title: 'Arunai - Detailed Project Report', file_url: '/uploads/arunai-detailed-project-report.pdf' },
+                { category: 'UGC', title: 'Arunai DU Syllabus', file_url: '/uploads/arunai-du-syllabus.pdf' },
+                { category: 'UGC', title: 'MoA', file_url: '/uploads/moa.pdf' },
+                { category: 'UGC', title: 'NoC Acknowledgements', file_url: '/uploads/noc-acknowledgements.pdf' },
+                { category: 'UGC', title: 'Affidavit', file_url: '/uploads/affidavit.pdf' }
             ];
             for (const item of ugcDocs) {
                 await db.query(
@@ -284,8 +284,8 @@ const initDb = async () => {
         if (parseInt(nispRows[0].count) === 0) {
             console.log('Seeding NISP documents...');
             const nispDocs = [
-                { category: 'NISP', title: 'AEC Innovation and Startup Policy', file_url: 'http://localhost:5000/uploads/AEC_innovation_and_startup_policy.pdf' },
-                { category: 'NISP', title: 'Startup Policy 2019', file_url: 'http://localhost:5000/uploads/startup_policy_2019.pdf' }
+                { category: 'NISP', title: 'AEC Innovation and Startup Policy', file_url: '/uploads/AEC_innovation_and_startup_policy.pdf' },
+                { category: 'NISP', title: 'Startup Policy 2019', file_url: '/uploads/startup_policy_2019.pdf' }
             ];
             for (const item of nispDocs) {
                 await db.query(

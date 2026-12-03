@@ -26,11 +26,15 @@ exports.login = async (req, res) => {
         }
 
         // Generate token
-        const token = jwt.sign(
-            { id: admin.id, username: admin.username },
-            process.env.JWT_SECRET,
-            { expiresIn: '1d' }
-        );
+const token = jwt.sign(
+    {
+        id: admin.id,
+        username: admin.username,
+        role: 'admin'
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '1d' }
+);
 
         res.status(200).json({
             success: true,
