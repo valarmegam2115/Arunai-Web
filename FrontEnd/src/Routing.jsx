@@ -71,7 +71,7 @@ import { UgCourses, PgCourses } from './pages/CoursesOffered'
 
 // Gallery Page
 import Gallery from './pages/inner/gallery/Gallery'
-
+import FacultyList from './pages/inner/faculty/FacultyList'
 // Department slugs from sidebarConfig
 const deptSlugs = [
   'civil', 'cse', 'cse-cs', 'cse-aiml', 'csbs', 'ece', 'eee',
@@ -187,6 +187,8 @@ const routes = [
   })),
 
   // Admin routes
+    // Faculty - Global List
+ { path: '/faculty/facultyList', component: <FacultyList /> },
   { path: '/admin-login',         component: <AdminLogin /> },
   { path: '/admin/dashboard',     component: <AdminDashboard /> },
   { path: '/documents',           component: <DocumentsPage /> },

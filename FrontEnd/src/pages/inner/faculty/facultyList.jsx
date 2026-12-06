@@ -1,108 +1,112 @@
-import { API_URL } from "../utils/api";
-import React, { useState, useEffect } from "react";
-import { PageHeader } from "../components/blocks";
-import NIRFEngineering from "../assets/pdfs/nirf_pdf/NIRF_Engg.pdf";
+import { API_URL } from "../../../utils/api";
+import React, { useState, useEffect } from 'react';
 
-const fallbackDocuments = [
-  {
-    title: "Institution Data 2026",
-    link: NIRFEngineering,
-  },
-];
+const FacultyList = () => {
+    const [faculty, setFaculty] = useState([]);
+    const [departments, setDepartments] = useState([]);
+    const [selectedDept, setSelectedDept] = useState('All');
+    const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
 
-const NIRF = () => {
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
+    // Load departments
+    useEffect(() => {
+        fetch(`${API_URL}/api/faculty/departments`)
+            .then(res => res.json())
+            .then(data => setDepartments(Array.isArray(data) ? data : []))
+            .catch(() => setDepartments([]));
+    }, []);
 
-  useEffect(() => {
-    const fetchDocuments = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/documents`);
-        const data = await res.json();
-        if (data.success) {
-          const nirfDocs = data.data
-            .filter((doc) => doc.category === "NIRF")
-            .map((doc) => ({
-              title: doc.title,
-              link: doc.file_url,
-            }));
-          setDocuments(nirfDocs.length > 0 ? nirfDocs : fallbackDocuments);
-        } else {
-          setDocuments(fallbackDocuments);
-        }
-      } catch (err) {
-        console.error("Error fetching NIRF documents:", err);
-        setDocuments(fallbackDocuments);
-      } finally {
-        setLoading(false);
-      }
-    };
+    // Load faculty when department changes
+    useEffect(() => {
+        setLoading(true);
+        const url = selectedDept === 'All'
+            ? `${API_URL}/api/faculty`
+            : `${API_URL}/api/faculty?department=${selectedDept}`;
+        fetch(url)
+            .then(res => res.json())
+            .then(data => setFaculty(Array.isArray(data) ? data : []))
+            .catch(err => console.error(err))
+            .finally(() => setLoading(false));
+    }, [selectedDept]);
 
-    fetchDocuments();
-  }, []);
+    const filtered = faculty.filter(f =>
+        f.name.toLowerCase().includes(search.toLowerCase())
+    );
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)] sm:p-12">
-        {/* Page Header */}
-        <PageHeader title="NIRF" />
-        {/* Document Section */}
-        <section>
-          <div className="mb-6 flex items-center gap-3">
-            <div className="h-6 w-[5px] rounded bg-gradient-to-b from-blue-700 to-red-600"></div>
+    const grouped = filtered.reduce((acc, f) => {
+        const dept = f.department || 'Others';
+        if (!acc[dept]) acc[dept] = [];
+        acc[dept].push(f);
+        return acc;
+    }, {});
 
-            <h2 className="text-2xl font-bold text-gray-800">
-              NIRF Engineering
-            </h2>
-          </div>
+    if (loading) return (
+        <div className="py-20 text-center">
+            <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
+        </div>
+    );
 
-          <div className="space-y-4">
-            {loading ? (
-              <div className="py-10 text-center">
-                <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
-              </div>
-            ) : (
-              documents.map((doc, index) => {
-                const hasValidLink = doc.link && doc.link !== '#';
-                const Component = hasValidLink ? 'a' : 'div';
-                return (
-                  <Component
-                    key={index}
-                    {...(hasValidLink ? { href: doc.link, target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className={`group flex items-center justify-between rounded-lg border border-gray-200 bg-white px-6 py-4 transition-all duration-300 ${
-                      hasValidLink ? 'hover:border-blue-500 hover:shadow-md cursor-pointer' : 'opacity-60'
-                    }`}
-                  >
-                    {/* Document Title */}
-                    <span className={`text-lg font-semibold ${hasValidLink ? 'text-blue-700 group-hover:text-blue-900' : 'text-slate-500'}`}>
-                      {doc.title}
-                    </span>
+    return (
+        <div className="min-h-screen bg-slate-50 px-4">
+            <div className="max-w-6xl mx-auto pt-32 pb-20">
+                <div className="text-center mb-10">
+                    <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight inline-block relative">
+                        FACULTY LIST
+                        <div className="h-1.5 w-full mt-2 flex">
+                            <div className="h-full w-1/2 bg-[#001a66]"></div>
+                            <div className="h-full w-1/2 bg-red-500"></div>
+                        </div>
+                    </h2>
+                </div>
 
-                    {/* PDF Icon */}
-                    {hasValidLink ? (
-                      <div className="flex items-center gap-1 text-blue-600 group-hover:scale-110 transition-transform">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-8 w-8"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                        >
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L18.5 9H14V4.5zM8 11h8v1.5H8V11zm0 3h8v1.5H8V14zm0 3h5v1.5H8V17z" />
-                        </svg>
-                        <span className="text-xs font-bold">PDF</span>
-                      </div>
-                    ) : (
-                      <span className="text-xs font-bold text-slate-400 italic">Not Uploaded</span>
-                    )}
-                  </Component>
-                );
-              })
-            )}
-          </div>
-        </section>
-      </div>
-    </div>
-  );
+                {/* Department Filter */}
+                <div className="flex flex-wrap gap-2 justify-center mb-6">
+                    <button onClick={() => setSelectedDept('All')}
+                        className={`px-5 py-2 rounded-full text-sm font-bold ${selectedDept === 'All' ? 'bg-[#001a66] text-white' : 'bg-white text-slate-700 border border-slate-200'}`}>
+                        All Departments
+                    </button>
+                    {departments.map(dept => (
+                        <button key={dept} onClick={() => setSelectedDept(dept)}
+                            className={`px-5 py-2 rounded-full text-sm font-bold ${selectedDept === dept ? 'bg-[#001a66] text-white' : 'bg-white text-slate-700 border border-slate-200'}`}>
+                            {dept}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Search */}
+                <div className="flex justify-center mb-10">
+                    <input type="text" placeholder="Search faculty by name..."
+                        value={search} onChange={e => setSearch(e.target.value)}
+                        className="w-full max-w-md px-5 py-3 rounded-full border border-slate-200 bg-white outline-none focus:border-blue-600" />
+                </div>
+
+                {/* Faculty Grouped Department Wise */}
+                {Object.keys(grouped).length === 0 ? (
+                    <p className="text-slate-400 text-center py-10 font-bold uppercase tracking-widest text-xs">No faculty available yet.</p>
+                ) : Object.keys(grouped).map(dept => (
+                    <div key={dept} className="mb-10">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="w-1.5 h-6 bg-red-600 rounded-full"></div>
+                            <h3 className="text-xl font-black text-slate-800">{dept} Department</h3>
+                        </div>
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {grouped[dept].map(f => (
+                                <div key={f.id} className="bg-white rounded- shadow-lg shadow-slate-200/50 overflow-hidden border border-slate-100 text-center p-6">
+                                    <img src={f.photo || '/images/default-faculty.png'} alt={f.name}
+                                        className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-slate-100"
+                                        onError={e => e.target.src = '/images/default-faculty.png'} />
+                                    <h4 className="font-black text-slate-900">{f.name}</h4>
+                                    <p className="text-blue-600 font-bold text-sm">{f.designation}</p>
+                                    <p className="text-slate-500 text-sm mt-1">{f.qualification}</p>
+                                    <p className="text-slate-400 text-xs mt-1">{f.email}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
 };
 
-export default NIRF;
+export default FacultyList;

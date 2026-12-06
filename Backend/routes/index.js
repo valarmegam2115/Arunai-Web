@@ -22,7 +22,7 @@ const departmentRoutes = require('./department');
 const coeCircularRoutes = require('./coeCircularRoutes');
 const iqacRoutes = require('./iqac');
 const galleryRoutes = require('./gallery');
-
+const facultyRoutes = require('./faculty');
 router.use('/auth', authRoutes);
 router.use('/news', newsRoutes);
 router.use('/our-events', ourEventsRoutes);
@@ -36,7 +36,7 @@ router.use('/departments', departmentRoutes);
 router.use('/coe-circulars', coeCircularRoutes);
 router.use('/iqac', iqacRoutes);
 router.use('/gallery', galleryRoutes);
-
+router.use('/faculty', facultyRoutes);
 const uploadRoutes = require('./upload');
 router.use('/upload', uploadRoutes);
 
