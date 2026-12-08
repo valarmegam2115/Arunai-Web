@@ -71,7 +71,7 @@ import { UgCourses, PgCourses } from './pages/CoursesOffered'
 
 // Gallery Page
 import Gallery from './pages/inner/gallery/Gallery'
-import FacultyList from './pages/inner/faculty/FacultyList'
+import FacultyList from './pages/inner/faculty/facultyList'
 // Department slugs from sidebarConfig
 const deptSlugs = [
   'civil', 'cse', 'cse-cs', 'cse-aiml', 'csbs', 'ece', 'eee',
