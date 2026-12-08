@@ -805,6 +805,34 @@ const initDb = async () => {
 
 
 
+                // Create faculty table
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS faculty (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(255) NOT NULL,
+                designation VARCHAR(255) DEFAULT '',
+                department VARCHAR(255) DEFAULT '',
+                qualification VARCHAR(255) DEFAULT '',
+                experience VARCHAR(255) DEFAULT '',
+                email VARCHAR(255) DEFAULT '',
+                phone VARCHAR(255) DEFAULT '',
+                photo VARCHAR(255) DEFAULT '',
+                specialization TEXT DEFAULT '',
+                is_active BOOLEAN DEFAULT TRUE,
+                au_id VARCHAR(50) DEFAULT '',
+                aicte_id VARCHAR(50) DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+
+        // Add au_id / aicte_id to existing DBs (your live DB already has faculty)
+        await db.query(`
+            ALTER TABLE faculty
+                ADD COLUMN IF NOT EXISTS au_id VARCHAR(50) DEFAULT '',
+                ADD COLUMN IF NOT EXISTS aicte_id VARCHAR(50) DEFAULT '';
+        `);
+
+
 
 
     } catch (err) {
