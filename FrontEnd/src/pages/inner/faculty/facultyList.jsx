@@ -54,7 +54,7 @@ const FacultyList = () => {
       if (!groups[dept]) groups[dept] = [];
       groups[dept].push(f);
     });
-    Object.keys(groups).forEach((d) => groups[d].sort((a, b) => (a.name || '').localeCompare(b.name || '')));
+    Object.keys(groups).forEach((d) => groups[d].sort((a, b) => (a.display_order ?? 999) - (b.display_order ?? 999) || (a.name || '').localeCompare(b.name || '')));
     return groups;
   }, [faculty, selectedDept, search]);
 

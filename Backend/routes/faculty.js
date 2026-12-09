@@ -18,8 +18,8 @@ const auth = (req, res, next) => {
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id
-       FROM faculty WHERE is_active = true ORDER BY department ASC, name ASC`
+      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id, display_order
+       FROM faculty WHERE is_active = true ORDER BY department ASC, display_order ASC, name ASC`
     );
     res.json({ success: true, data: result.rows });
   } catch (err) {
@@ -32,8 +32,8 @@ router.get('/', async (req, res) => {
 router.get('/admin/all', auth, async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id
-       FROM faculty ORDER BY department ASC, name ASC`
+      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id, display_order
+       FROM faculty ORDER BY department ASC, display_order ASC, name ASC`
     );
     res.json({ success: true, data: result.rows });
   } catch (err) {
@@ -44,12 +44,12 @@ router.get('/admin/all', auth, async (req, res) => {
 
 // CREATE
 router.post('/', auth, async (req, res) => {
-  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active } = req.body;
+  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active, display_order } = req.body;
   try {
     const result = await pool.query(
-      `INSERT INTO faculty (name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false]
+      `INSERT INTO faculty (name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active, display_order)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false, display_order ?? 999]
     );
     res.json({ success: true, data: result.rows[0] });
   } catch (err) {
@@ -60,12 +60,12 @@ router.post('/', auth, async (req, res) => {
 
 // UPDATE
 router.put('/:id', auth, async (req, res) => {
-  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active } = req.body;
+  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active, display_order } = req.body;
   try {
     const result = await pool.query(
-      `UPDATE faculty SET name=$1, designation=$2, department=$3, qualification=$4, experience=$5, email=$6, phone=$7, photo=$8, specialization=$9, au_id=$10, aicte_id=$11, is_active=$12
-       WHERE id=$13 RETURNING *`,
-      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false, req.params.id]
+      `UPDATE faculty SET name=$1, designation=$2, department=$3, qualification=$4, experience=$5, email=$6, phone=$7, photo=$8, specialization=$9, au_id=$10, aicte_id=$11, is_active=$12, display_order=$13
+       WHERE id=$14 RETURNING *`,
+      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false, display_order ?? 999, req.params.id]
     );
     res.json({ success: true, data: result.rows[0] });
   } catch (err) {
