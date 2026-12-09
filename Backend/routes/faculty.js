@@ -1,3 +1,16 @@
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Make uploads folder if not exists
+const uploadDir = path.join(__dirname, '../uploads/faculty');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadDir),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '_'))
+});
+const upload = multer({ storage });
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -47,4 +60,10 @@ router.post('/bulk', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// POST upload photo — Admin only
+router.post('/upload-photo', auth, upload.single('photo'), (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: 'No file' });
+  const url = `/uploads/faculty/${req.file.filename}`;
+  res.json({ success: true, url });
+});
 module.exports = router;
