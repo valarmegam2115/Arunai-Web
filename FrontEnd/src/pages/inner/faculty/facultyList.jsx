@@ -73,43 +73,22 @@ const FacultyList = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#eef2ff] via-[#f8fafc] to-white py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-gradient-to-b from-[#eef2ff] via-[#f8fafc] to-white py-4 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
-        {/* Decorated Page Header */}
-        <div className="bg-[#001a66] rounded-[24px] shadow-xl shadow-blue-900/20 overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400"></div>
-          <div className="px-6 sm:px-10 py-8 text-center">
-            
-            <h1 className="text-2xl sm:text-3xl font-black text-white mt-4">5104 &ndash; ARUNAI ENGINEERING COLLEGE</h1>
-            <h2 className="text-lg sm:text-xl font-bold text-blue-200 mt-1">Faculty Details</h2>
-            <p className="text-blue-200/70 text-sm mt-3">{totalCount} Faculty Members &bull; {deptNames.length} Departments</p>
+        {/* Decorated Page Header - compact height */}
+        <div className="bg-[#001a66] rounded-[16px] shadow-lg shadow-blue-900/20 overflow-hidden">
+          <div className="h-1 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400"></div>
+          <div className="px-6 sm:px-8 py-4 text-center">
+            <h1 className="text-lg sm:text-xl font-black text-white">5104 &ndash; ARUNAI ENGINEERING COLLEGE</h1>
+            <h2 className="text-sm sm:text-base font-bold text-blue-200 mt-0.5">Faculty Details</h2>
+            <p className="text-blue-200/70 text-xs mt-1">{totalCount} Faculty Members &bull; {deptNames.length} Departments</p>
           </div>
-          <div className="h-1.5 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400"></div>
+          <div className="h-1 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400"></div>
         </div>
 
-        {/* Filter + Search + Print */}
-        <div className="mt-6 bg-white rounded-2xl shadow-md border border-slate-100 p-4 flex flex-col md:flex-row gap-3 print:hidden sticky top-4 z-10">
-          <select
-            value={selectedDept}
-            onChange={(e) => setSelectedDept(e.target.value)}
-            className="flex-1 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 outline-none focus:border-blue-600 bg-slate-50 cursor-pointer"
-          >
-            <option value="All">All Departments</option>
-            {departments.map((dept, i) => {
-              const name = typeof dept === 'string' ? dept : dept.department;
-              return <option key={i} value={name}>{name}</option>;
-            })}
-          </select>
-          <input
-            type="text"
-            placeholder="🔍 Search by Name, AU-FIN, AICTE ID..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 border-2 border-slate-100 rounded-xl px-4 py-3 outline-none focus:border-blue-600 bg-slate-50 font-medium"
-          />
-        </div>
+      
 
-        {/* One decorated table per department */}
+       
         {deptNames.length === 0 ? (
           <div className="mt-10 bg-white rounded-3xl p-16 text-center shadow-sm border">
             <div className="text-5xl mb-4">👨‍🏫</div>
