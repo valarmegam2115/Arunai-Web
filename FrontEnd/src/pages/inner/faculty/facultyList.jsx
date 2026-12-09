@@ -79,7 +79,7 @@ const FacultyList = () => {
         <div className="bg-[#001a66] rounded-[24px] shadow-xl shadow-blue-900/20 overflow-hidden">
           <div className="h-1.5 bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-400"></div>
           <div className="px-6 sm:px-10 py-8 text-center">
-            <span className="inline-block bg-white/10 text-yellow-300 text-xs font-black tracking-[0.25em] uppercase px-4 py-1.5 rounded-full border border-white/20">Arunai Engineering College</span>
+            
             <h1 className="text-2xl sm:text-3xl font-black text-white mt-4">5104 &ndash; ARUNAI ENGINEERING COLLEGE</h1>
             <h2 className="text-lg sm:text-xl font-bold text-blue-200 mt-1">Faculty Details</h2>
             <p className="text-blue-200/70 text-sm mt-3">{totalCount} Faculty Members &bull; {deptNames.length} Departments</p>
