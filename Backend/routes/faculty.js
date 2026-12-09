@@ -1,94 +1,102 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../config/db');
-const auth = require('../middlewares/authMiddleware');
-const multer = require('multer');
-const fs = require('fs');
-const path = require('path');
+const pool = require('../config/db');
+const jwt = require('jsonwebtoken');
 
-const uploadDir = path.join(__dirname, '../uploads/faculty');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '_'))
-});
-const upload = multer({ storage });
+const auth = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: 'No token' });
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: 'Invalid token' });
+  }
+};
 
-// PUBLIC — website: only show is_active = true (hidden faculty NOT shown)
+// PUBLIC - website: only active faculty
 router.get('/', async (req, res) => {
   try {
-    const { department } = req.query;
-    const r = department
-      ? await db.query(`SELECT * FROM faculty WHERE department = $1 AND is_active = true ORDER BY name`, [department])
-      : await db.query(`SELECT * FROM faculty WHERE is_active = true ORDER BY department, name`);
-    res.json(r.rows);
-  } catch { res.json([]); }
+    const result = await pool.query(
+      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id
+       FROM faculty WHERE is_active = true ORDER BY department ASC, name ASC`
+    );
+    res.json({ success: true, data: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to fetch faculty' });
+  }
 });
 
-// ADMIN — list ALL including hidden
+// ADMIN - all faculty including hidden
 router.get('/admin/all', auth, async (req, res) => {
   try {
-    const r = await db.query(`SELECT * FROM faculty ORDER BY department, name`);
-    res.json(r.rows);
-  } catch(e){ res.status(500).json({success:false, message:e.message}); }
-});
-
-router.get('/departments', async (req, res) => {
-  try {
-    const r = await db.query(`SELECT DISTINCT department FROM faculty WHERE department <> '' ORDER BY department`);
-    res.json(r.rows.map(x => x.department));
-  } catch { res.json([]); }
-});
-
-// ADD
-router.post('/', auth, async (req, res) => {
-  try {
-    const f = req.body;
-    const r = await db.query(
-      `INSERT INTO faculty (name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, au_id, aicte_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [f.name, f.designation||'', f.department||'', f.qualification||'', f.experience||'', f.email||'', f.phone||'', f.photo||'', f.specialization||'', true, f.au_id||'', f.aicte_id||'']
+    const result = await pool.query(
+      `SELECT id, name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, created_at, au_id, aicte_id
+       FROM faculty ORDER BY department ASC, name ASC`
     );
-    res.json({ success: true, faculty: r.rows[0] });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+    res.json({ success: true, data: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to fetch faculty' });
+  }
 });
 
-// BULK
-router.post('/bulk', auth, async (req, res) => {
+// CREATE
+router.post('/', auth, async (req, res) => {
+  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active } = req.body;
   try {
-    let count = 0;
-    for (const f of req.body.faculty) {
-      await db.query(
-        `INSERT INTO faculty (name, designation, department, qualification, experience, email, phone, photo, specialization, is_active, au_id, aicte_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-        [f.name, f.designation||'', f.department||'', f.qualification||'', f.experience||'', f.email||'', f.phone||'', f.photo||'', f.specialization||'', true, f.au_id||'', f.aicte_id||'']
-      );
-      count++;
-    }
-    res.json({ success: true, inserted: count });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+    const result = await pool.query(
+      `INSERT INTO faculty (name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false]
+    );
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to create faculty' });
+  }
 });
 
-// PHOTO UPLOAD
-router.post('/upload-photo', auth, upload.single('photo'), (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, message: 'No file' });
-  res.json({ success: true, url: `/uploads/faculty/${req.file.filename}` });
+// UPDATE
+router.put('/:id', auth, async (req, res) => {
+  const { name, designation, department, qualification, experience, email, phone, photo, specialization, au_id, aicte_id, is_active } = req.body;
+  try {
+    const result = await pool.query(
+      `UPDATE faculty SET name=$1, designation=$2, department=$3, qualification=$4, experience=$5, email=$6, phone=$7, photo=$8, specialization=$9, au_id=$10, aicte_id=$11, is_active=$12
+       WHERE id=$13 RETURNING *`,
+      [name, designation, department, qualification, experience, email, phone, photo, specialization, au_id || '', aicte_id || '', is_active !== false, req.params.id]
+    );
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to update faculty' });
+  }
 });
 
-// HIDE / SHOW — toggle is_active
+// TOGGLE Hide / Show
 router.put('/:id/toggle', auth, async (req, res) => {
   try {
-    const r = await db.query(`UPDATE faculty SET is_active = NOT is_active WHERE id = $1 RETURNING *`, [req.params.id]);
-    res.json({ success: true, faculty: r.rows[0] });
-  } catch(e){ res.status(500).json({ success:false, message:e.message }); }
+    const result = await pool.query(
+      `UPDATE faculty SET is_active = NOT is_active WHERE id=$1 RETURNING *`,
+      [req.params.id]
+    );
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to toggle faculty' });
+  }
 });
 
 // DELETE
 router.delete('/:id', auth, async (req, res) => {
   try {
-    await db.query(`DELETE FROM faculty WHERE id = $1`, [req.params.id]);
-    res.json({ success: true });
-  } catch(e){ res.status(500).json({ success:false, message:e.message }); }
+    await pool.query(`DELETE FROM faculty WHERE id=$1`, [req.params.id]);
+    res.json({ success: true, message: 'Deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to delete faculty' });
+  }
 });
 
 module.exports = router;
