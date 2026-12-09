@@ -1,20 +1,37 @@
+const express = require('express');
+const router = express.Router();
+const db = require('../config/db');
+const auth = require('../middlewares/authMiddleware');
 const multer = require('multer');
-const path = require('path');
 const fs = require('fs');
+const path = require('path');
 
-// Make uploads folder if not exists
 const uploadDir = path.join(__dirname, '../uploads/faculty');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '_'))
 });
 const upload = multer({ storage });
-const express = require('express');
-const router = express.Router();
-const db = require('../config/db');
-const auth = require('../middlewares/authMiddleware');
+
+// PUBLIC — website: only show is_active = true (hidden faculty NOT shown)
+router.get('/', async (req, res) => {
+  try {
+    const { department } = req.query;
+    const r = department
+      ? await db.query(`SELECT * FROM faculty WHERE department = $1 AND is_active = true ORDER BY name`, [department])
+      : await db.query(`SELECT * FROM faculty WHERE is_active = true ORDER BY department, name`);
+    res.json(r.rows);
+  } catch { res.json([]); }
+});
+
+// ADMIN — list ALL including hidden
+router.get('/admin/all', auth, async (req, res) => {
+  try {
+    const r = await db.query(`SELECT * FROM faculty ORDER BY department, name`);
+    res.json(r.rows);
+  } catch(e){ res.status(500).json({success:false, message:e.message}); }
+});
 
 router.get('/departments', async (req, res) => {
   try {
@@ -23,16 +40,7 @@ router.get('/departments', async (req, res) => {
   } catch { res.json([]); }
 });
 
-router.get('/', async (req, res) => {
-  try {
-    const { department } = req.query;
-    const r = department
-      ? await db.query(`SELECT * FROM faculty WHERE department = $1 ORDER BY name`, [department])
-      : await db.query(`SELECT * FROM faculty ORDER BY department, name`);
-    res.json(r.rows);
-  } catch { res.json([]); }
-});
-
+// ADD
 router.post('/', auth, async (req, res) => {
   try {
     const f = req.body;
@@ -45,6 +53,7 @@ router.post('/', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// BULK
 router.post('/bulk', auth, async (req, res) => {
   try {
     let count = 0;
@@ -60,10 +69,26 @@ router.post('/bulk', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
-// POST upload photo — Admin only
+// PHOTO UPLOAD
 router.post('/upload-photo', auth, upload.single('photo'), (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No file' });
-  const url = `/uploads/faculty/${req.file.filename}`;
-  res.json({ success: true, url });
+  res.json({ success: true, url: `/uploads/faculty/${req.file.filename}` });
 });
+
+// HIDE / SHOW — toggle is_active
+router.put('/:id/toggle', auth, async (req, res) => {
+  try {
+    const r = await db.query(`UPDATE faculty SET is_active = NOT is_active WHERE id = $1 RETURNING *`, [req.params.id]);
+    res.json({ success: true, faculty: r.rows[0] });
+  } catch(e){ res.status(500).json({ success:false, message:e.message }); }
+});
+
+// DELETE
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    await db.query(`DELETE FROM faculty WHERE id = $1`, [req.params.id]);
+    res.json({ success: true });
+  } catch(e){ res.status(500).json({ success:false, message:e.message }); }
+});
+
 module.exports = router;
