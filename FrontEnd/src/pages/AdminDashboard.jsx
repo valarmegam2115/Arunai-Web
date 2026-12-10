@@ -397,7 +397,7 @@ const AdminDashboard = () => {
         { group: 'Placement', items: [{ id: 'students_placed', label: 'Students Placed', icon: '🎓' }, { id: 'list_of_recruiters', label: 'List of Recruiters', icon: '🏢' }] },
         { group: 'Mandatory Disclosures', items: [{ id: 'mandatory_disclosure', label: 'Mandatory Disclosure', icon: '📜' }, { id: 'aicte_approvals', label: 'AICTE Approvals', icon: '🏛' }, { id: 'auc_affiliations', label: 'Anna Univ Affiliations', icon: '🎓' }, { id: 'nba_approval', label: 'NBA Approval', icon: '🏆' }, { id: 'naac_approval', label: 'NAAC Approval', icon: '🌟' }, { id: 'autonomous_approval', label: 'Autonomous Approval', icon: '🏢' }, { id: 'iso_approval', label: 'ISO Approval', icon: '✅' }] },
         { group: 'Controller of Examinations', items: [{ id: 'coe_circulars', label: 'Circulars & Notifications', icon: '📢' }, { id: 'coe_timetable', label: 'Exam Time Table', icon: '📅' }] },
-        { group: 'Academics', items: [{ id: 'departments', label: 'Departments', icon: '🏛' }, { id: 'faculty', label: 'Faculty', icon: '🧑🏫' }] },
+        { group: 'Academics', items: [{ id: 'departments', label: 'Departments', icon: '🏛' }, { id: 'faculty', label: 'Faculty', icon: '🧑' }] },
         { group: 'Top Nav Links', items: [{ id: 'ugc', label: 'UGC Documents', icon: '🎓' }, { id: 'nisp', label: 'NISP Documents', icon: '🚀' }, { id: 'iic', label: 'IIC Documents', icon: '💡' }, { id: 'nirf', label: 'NIRF Documents', icon: '📊' }, { id: 'iqac_members', label: 'IQAC Members', icon: '👥' }] }
     ];
     const activeMenu = menuGroups.flatMap(g => g.items).find(i => i.id === activeTab) || menuGroups[0].items[0];
