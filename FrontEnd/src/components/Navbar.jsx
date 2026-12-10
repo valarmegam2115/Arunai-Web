@@ -7,8 +7,8 @@ const topNavConfig = [
   {
     label: 'ERP',
     dropdown: [
-      { label: 'GREYTHR', path: 'https://arunai.greythr.com/uas/portal/auth/login?targetUrl=%2Fv3%2Fportal' },
-      { label: 'ARUNAI ERP', path: '#' },
+      { label: 'GREYTHR', path: 'https://arunai.greythr.com/uas/portal/auth/login' },
+      { label: 'ARUNAI ERP', path: 'https://www.arunai.org/campus/public/index.php' },
     ],
   },
   { label: 'UGC', path: '/ugc' },
@@ -105,8 +105,16 @@ const mainNavConfig = [
 
 const go = (path, e) => {
   e?.preventDefault()
-  if (path && path !== '#') navigateTo(path)
+  if (!path || path === '#') return
+  // External ERP links -> open in new tab, don't use internal router
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    window.open(path, '_blank', 'noopener,noreferrer')
+    return
+  }
+  navigateTo(path)
 }
+
+const isExternal = (path) => path?.startsWith('http://') || path?.startsWith('https://')
 
 const isActivePath = (pathname, path) =>
   path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(path + '/')
@@ -216,12 +224,14 @@ const TopDropdown = ({ item, pathname }) => {
         <div className="absolute left-0 top-full z-50 min-w-[170px] bg-[#0d1f6e] shadow-xl rounded-b-lg overflow-hidden animate-dropdown border border-white/10">
           {item.dropdown.map((d, i) => (
             <a
-              key={i}
-              href={d.path}
-              onClick={e => { go(d.path, e); setOpen(false) }}
+  key={i}
+  href={d.path}
+  target={isExternal(d.path) ? '_blank' : undefined}
+  rel={isExternal(d.path) ? 'noopener noreferrer' : undefined}
+  onClick={e => { if (isExternal(d.path)) { setOpen(false); return } go(d.path, e); setOpen(false) }}
               className="block px-5 py-3 text-[13px] font-bold uppercase tracking-wider text-white hover:bg-white hover:text-[#0d1f6e] transition-all duration-300"
             >
-              {d.label}
+                {d.label} {isExternal(d.path) ? '↗' : ''}
             </a>
           ))}
         </div>
@@ -408,13 +418,15 @@ const Navbar = () => {
                     <div className="bg-gray-50 pl-6">
                       {item.dropdown.map((d, di) => (
                         <a
-                          key={di}
-                          href={d.path}
-                          onClick={e => { go(d.path, e); setMobileOpen(false) }}
-                          className="block py-3 text-[12px] font-semibold uppercase tracking-wide text-[#061a66] hover:text-[#f7932f] border-b border-gray-100"
-                        >
-                          {d.label}
-                        </a>
+  key={di}
+  href={d.path}
+  target={isExternal(d.path) ? '_blank' : undefined}
+  rel={isExternal(d.path) ? 'noopener noreferrer' : undefined}
+  onClick={e => { if (isExternal(d.path)) { setMobileOpen(false); return } go(d.path, e); setMobileOpen(false) }}
+  className="block py-3 text- font-semibold uppercase tracking-wide text-[#061a66] hover:text-[#f7932f] border-b border-gray-100"
+>
+  {d.label} {isExternal(d.path) ? '↗' : ''}
+</a>
                       ))}
                     </div>
                   )}
