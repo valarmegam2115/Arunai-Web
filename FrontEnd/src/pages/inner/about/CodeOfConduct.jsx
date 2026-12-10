@@ -51,7 +51,7 @@ const CodeOfConduct = () => {
               href={item.file_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between rounded-[4px] border border-[#e5e7eb] bg-white px-6 py-5 transition-all duration-300 hover:shadow-lg hover:border-[#cbd5e1]"
+              className="group flex items-center justify-between rounded-[12px] border border-[#e5e7eb] border-l-[6px] border-l-[#001a66] bg-white px-6 py-5 transition-all duration-300 hover:shadow-lg hover:border-[#cbd5e1] hover:border-l-[#001a66]"
             >
               <span className="text-[16px] font-medium text-[#1a1a1a]">
                 {item.title}
