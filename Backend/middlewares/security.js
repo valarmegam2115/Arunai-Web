@@ -4,7 +4,7 @@ const rateLimit = require('express-rate-limit');
 // 100 requests per 15 minutes per IP for all routes
 const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100,
+    max: 1000,
     standardHeaders: true,   // Return rate limit info in `RateLimit-*` headers
     legacyHeaders: false,    // Disable `X-RateLimit-*` headers
     message: {

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import InnerPageLayout from '../../components/InnerPageLayout'
 import { PageHeader, SectionBlock, BodyText, BannerImage, CourseChip, BulletList } from '../../components/blocks'
 import { deptSidebar } from '../../utils/sidebarConfig'
-import { staticDepartments } from '../../utils/departmentsStatic'
+
 
 /**
  * Generic dynamic department page.
@@ -75,81 +75,13 @@ const DeptPage = ({ slug, subpage }) => {
     fetchDept()
   }, [slug])
 
-  const staticData = staticDepartments[slug]
+ 
 
   // Build sidebar from slug
-  const deptNameForSidebar = staticData?.dept_name || dept?.dept_name || slug.toUpperCase()
+  const deptNameForSidebar = dept?.dept_name || slug.toUpperCase()
   const sidebar = deptSidebar(deptNameForSidebar, `/academics/dept/${slug}`)
 
-  // Render static general (courses) page immediately if available
-  if ((subpage === 'courses' || !subpage) && staticData) {
-    const courses = staticData.courses || []
-    const mission = staticData.mission || []
-    const highlights = staticData.highlights || []
-    const introParas = (staticData.introduction || '').split('\n').filter(p => p.trim())
-
-    return (
-      <InnerPageLayout sidebarTitle={sidebar.title} sidebarLinks={sidebar.links}>
-        {/* Banner */}
-        {staticData.banner_image && (
-          <BannerImage src={staticData.banner_image} alt={`Department of ${staticData.dept_name}`} />
-        )}
-
-        {/* Title */}
-        <PageHeader title={`Department of ${staticData.dept_name}`} />
-
-        {/* Courses Offered */}
-        {courses.length > 0 && (
-          <SectionBlock title="Courses Offered">
-            <div className="space-y-3">
-              {courses.map((c, i) => (
-                <CourseChip key={i} label={c} />
-              ))}
-            </div>
-          </SectionBlock>
-        )}
-
-        {/* Introduction */}
-        {staticData.introduction && (
-          <SectionBlock title="Introduction">
-            {introParas.map((para, i) => (
-              <BodyText key={i} className={i > 0 ? 'mt-4' : ''}>
-                {para}
-              </BodyText>
-            ))}
-          </SectionBlock>
-        )}
-
-        {/* Vision */}
-        {staticData.vision && (
-          <SectionBlock title="Vision">
-            <BodyText>{staticData.vision}</BodyText>
-          </SectionBlock>
-        )}
-
-        {/* Mission */}
-        {mission.length > 0 && (
-          <SectionBlock title="Mission">
-            <BulletList items={mission} />
-          </SectionBlock>
-        )}
-
-        {/* Highlights */}
-        {highlights.length > 0 && (
-          <SectionBlock title="Department Highlights">
-            <div className="grid gap-4 sm:grid-cols-3">
-              {highlights.map((s, i) => (
-                <div key={i} className="rounded-lg border border-blue-100 bg-[#f0f5ff] px-5 py-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#001a66]/60">{s.label}</p>
-                  <p className="mt-1 text-[20px] font-extrabold text-[#001a66]">{s.value}</p>
-                </div>
-              ))}
-            </div>
-          </SectionBlock>
-        )}
-      </InnerPageLayout>
-    )
-  }
+  
 
   // Loading state
   if (loading) {

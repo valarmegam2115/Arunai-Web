@@ -86,7 +86,7 @@ const AdminDashboard = () => {
     const [achievementImageFile, setAchievementImageFile] = useState(null);
     const [newPlacement, setNewPlacement] = useState({ academic_year: '', students_placed: '', average_salary: '', image_or_file: '' });
     const [newAlumni, setNewAlumni] = useState({ name: '', batch: '', designation: '', company: '', feedback: '' });
-
+const [newAdvisory, setNewAdvisory] = useState({ name: '', role: '', designation: '', company: '' });
     useEffect(() => {
         const token = localStorage.getItem('adminToken');
         if (!token) { navigateTo('/admin-login'); return; }
@@ -187,7 +187,9 @@ const AdminDashboard = () => {
         } else if (activeTab === 'departments') {
             if (item) setDeptFormData({ ...item, courses: item.courses || [], mission: item.mission || [], highlights: item.highlights || [], curriculum: item.curriculum || [], peo_pso_po: item.peo_pso_po || [], faculty: item.faculty || [], infrastructure: item.infrastructure || [], advisory: item.advisory || [], activities: item.activities || [], achievements: item.achievements || [], placements: item.placements || [], alumni: item.alumni || [] });
             else setDeptFormData({ id: null, dept_slug: '', dept_name: '', banner_image: '', courses: [], introduction: '', vision: '', mission: [], highlights: [], curriculum: [], peo_pso_po: [], faculty: [], infrastructure: [], advisory: [], activities: [], achievements: [], placements: [], alumni: [] });
-            setDeptBannerFile(null); setNewCourse(''); setNewMission(''); setNewHighlight({ label: '', value: '' }); setNewCurriculum({ name: '', file_url: '#' }); setNewCurriculumFile(null); setIsUploadingCurriculum(false); setNewPeo({ type: 'PEO', code: '', statement: '' }); setNewFaculty({ name: '', designation: '', qualification: '', specialization: '', image_url: '/default-avatar.png' }); setNewInfra({ name: '', description: '', image_url: '' }); setNewActivity({ title: '', date: '', description: '', image_url: '' }); setActivityImageFile(null); setNewAchievement({ title: '', description: '', image_url: '' }); setAchievementImageFile(null); setNewPlacement({ academic_year: '', students_placed: '', average_salary: '', image_or_file: '' }); setNewAlumni({ name: '', batch: '', designation: '', company: '', feedback: '' }); setDeptModalTab('curriculum'); setShowDeptModal(true);
+            setDeptBannerFile(null); setNewCourse(''); setNewMission(''); setNewHighlight({ label: '', value: '' }); setNewCurriculum({ name: '', file_url: '#' }); setNewCurriculumFile(null); setIsUploadingCurriculum(false); setNewPeo({ type: 'PEO', code: '', statement: '' }); setNewFaculty({ name: '', designation: '', qualification: '', specialization: '', image_url: '/default-avatar.png' }); setNewInfra({ name: '', description: '', image_url: '' }); setNewActivity({ title: '', date: '', description: '', image_url: '' }); setActivityImageFile(null); setNewAchievement({ title: '', description: '', image_url: '' }); setAchievementImageFile(null); setNewPlacement({ academic_year: '', students_placed: '', average_salary: '', image_or_file: '' }); setNewAlumni({ name: '', batch: '', designation: '', company: '', feedback: '' }); 
+            setNewAdvisory({ name: '', role: '', designation: '', company: '' });
+            setDeptModalTab('curriculum'); setShowDeptModal(true);
         } else {
             if (item) setNewsFormData(item); else setNewsFormData({ id: null, category: activeTab, day: '', month: '', year: new Date().getFullYear().toString(), text: '' });
             setShowNewsModal(true);
@@ -339,7 +341,23 @@ const AdminDashboard = () => {
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...coeCircularsFormData, file_url: fileUrl }) }); const data = await res.json(); if (data.success) { fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving entry');
         } catch (err) { console.error('Error saving entry:', err); }
     };
-
+const updateDeptField = (field, value) => setDeptFormData(prev => ({ ...prev, [field]: value }));
+const addToDeptArray = (field, item, reset) => {
+  if (!item || (typeof item === 'string' && !item.trim())) return;
+  setDeptFormData(prev => ({ ...prev, [field]: [...(prev[field] || []), item] }));
+  if (reset) reset();
+};
+const removeFromDeptArray = (field, index) => {
+  setDeptFormData(prev => ({ ...prev, [field]: prev[field].filter((_, i) => i !== index) }));
+};
+const handleUploadDeptFile = async (file, onUrl) => {
+  if (!file) return;
+  const token = localStorage.getItem('adminToken');
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: fd });
+  const j = await r.json();
+  if (j.success) onUrl(j.data.url); else alert(j.message || 'Upload failed');
+};
     const handleSaveDept = async (e) => {
         e.preventDefault(); const token = localStorage.getItem('adminToken'); let bannerUrl = deptFormData.banner_image;
         try {
@@ -468,8 +486,165 @@ const AdminDashboard = () => {
             {showConductModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">Code of Conduct</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveConduct} className="p-8 space-y-6"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Title</label><input type="text" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={conductFormData.title} onChange={(e) => setConductFormData({ ...conductFormData, title: e.target.value })} /></div><div className="grid grid-cols-2 gap-4"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Display Order</label><input type="number" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={conductFormData.display_order} onChange={(e) => setConductFormData({ ...conductFormData, display_order: parseInt(e.target.value) || 0 })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">PDF Upload</label><input type="file" accept=".pdf" onChange={(e) => setConductFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div></div><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Document</button></div></form></div></div>)}
             {/* Recruiters Modal */}
             {showRecruitersModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">Recruiter</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveRecruiter} className="p-8 space-y-6"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Company Name</label><input type="text" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={recruitersFormData.company_name} onChange={(e) => setRecruitersFormData({ ...recruitersFormData, company_name: e.target.value })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Company Logo</label><input type="file" accept="image/*" onChange={(e) => setRecruitersImageFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Recruiter</button></div></form></div></div>)}
-            {/* Dept Modal - kept simplified: full dept editor from your original file should be kept here. This file keeps all dept state/handlers; if you replace whole file, paste your original Dept Modal JSX back in place of this placeholder OR use the Dept Modal from your previous file. */}
-            {showDeptModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">{isEditing ? 'Edit Department' : 'New Department'}</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveDept} className="p-8 space-y-5 overflow-y-auto"><div className="grid grid-cols-2 gap-4"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Dept Slug</label><input required placeholder="cse" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={deptFormData.dept_slug} onChange={(e) => setDeptFormData({ ...deptFormData, dept_slug: e.target.value })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Dept Name</label><input required placeholder="Computer Science" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={deptFormData.dept_name} onChange={(e) => setDeptFormData({ ...deptFormData, dept_name: e.target.value })} /></div></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Introduction</label><textarea rows="3" className="w-full border-2 border-slate-100 rounded-2xl p-4 bg-slate-50 font-bold resize-none" value={deptFormData.introduction} onChange={(e) => setDeptFormData({ ...deptFormData, introduction: e.target.value })}></textarea></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Vision</label><textarea rows="2" className="w-full border-2 border-slate-100 rounded-2xl p-4 bg-slate-50 font-bold resize-none" value={deptFormData.vision} onChange={(e) => setDeptFormData({ ...deptFormData, vision: e.target.value })}></textarea></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Banner Image</label><input type="file" accept="image/*" onChange={(e) => setDeptBannerFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div><p className="text-xs text-slate-400 font-bold">Note: Curriculum / PEO / Faculty / Facilities / Activities / Placements / Gallery / Alumni tabs from your original Dept Modal — keep that JSX in this modal if you use those tabs. The dept save handler above saves the full deptFormData object.</p><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Department</button></div></form></div></div>)}
+            {/* Dept Modal - Full Department Editor */}
+{showDeptModal && (
+<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-start justify-center p-4 overflow-y-auto">
+<div className="bg-white rounded- shadow-2xl w-full max-w-4xl my-4 flex flex-col max-h-none">
+  <div className="p-6 border-b flex justify-between items-center">
+    <div><h3 className="text-2xl font-black">{isEditing ? 'Edit Department' : 'New Department'}</h3>
+    <p className="text-slate-500 text-sm">All fields save to one department record.</p></div>
+    <button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button>
+  </div>
+
+  <div className="flex gap-2 px-6 pt-4 pb-2 overflow-x-auto whitespace-nowrap border-b">
+    {[
+      ['basic','Basic'],['courses','Courses / Mission / Highlights'],
+      ['curriculum','Curriculum'],['peo','PEO / PSO / PO'],
+      ['faculty','Faculty'],['infra','Infrastructure'],
+      ['advisory','Advisory'],['activities','Activities'],
+      ['achievements','Achievements'],['placements','Placements'],['alumni','Alumni']
+    ].map(([id,label]) => (
+      <button key={id} type="button" onClick={()=>setDeptModalTab(id)}
+        className={`px-4 py-2 rounded-full text-xs font-black ${deptModalTab===id?'bg-[#001a66] text-white':'bg-slate-100 text-slate-600'}`}>{label}</button>
+    ))}
+  </div>
+
+  <form onSubmit={handleSaveDept} className="p-8 space-y-5 overflow-y-auto flex-1 min-h-0">
+    {deptModalTab==='basic' && (<>
+      <div className="grid grid-cols-2 gap-4">
+        <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Dept Slug *</label>
+        <input required placeholder="cse / aids" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={deptFormData.dept_slug} onChange={e=>updateDeptField('dept_slug',e.target.value)} /></div>
+        <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Dept Name *</label>
+        <input required placeholder="Computer Science" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={deptFormData.dept_name} onChange={e=>updateDeptField('dept_name',e.target.value)} /></div>
+      </div>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Introduction</label>
+      <textarea rows="4" className="w-full border-2 border-slate-100 rounded-2xl p-4 bg-slate-50 font-bold" value={deptFormData.introduction} onChange={e=>updateDeptField('introduction',e.target.value)} /></div>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Vision</label>
+      <textarea rows="3" className="w-full border-2 border-slate-100 rounded-2xl p-4 bg-slate-50 font-bold" value={deptFormData.vision} onChange={e=>updateDeptField('vision',e.target.value)} /></div>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Banner Image</label>
+      <input type="file" accept="image/*" onChange={e=>setDeptBannerFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+      {deptFormData.banner_image && <img src={deptFormData.banner_image} className="w-full h-40 object-cover rounded-xl mt-2" alt="" />}</div>
+    </>)}
+
+    {deptModalTab==='courses' && (<>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Courses</label>
+        <div className="flex gap-2"><input placeholder="B.E. Computer Science" className="flex-1 border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={newCourse} onChange={e=>setNewCourse(e.target.value)} />
+        <button type="button" onClick={()=>addToDeptArray('courses',newCourse,()=>setNewCourse(''))} className="bg-blue-600 text-white px-5 rounded-2xl font-black">+ Add</button></div>
+        <div className="flex flex-wrap gap-2 mt-3">{(deptFormData.courses||[]).map((c,i)=>(<span key={i} className="bg-blue-50 px-3 py-1.5 rounded-full text-sm font-bold flex gap-2">{c}<button type="button" onClick={()=>removeFromDeptArray('courses',i)}>×</button></span>))}</div></div>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Mission</label>
+        <div className="flex gap-2"><input placeholder="Mission statement" className="flex-1 border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={newMission} onChange={e=>setNewMission(e.target.value)} />
+        <button type="button" onClick={()=>addToDeptArray('mission',newMission,()=>setNewMission(''))} className="bg-blue-600 text-white px-5 rounded-2xl font-black">+ Add</button></div>
+        <div className="space-y-2 mt-3">{(deptFormData.mission||[]).map((m,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>M{i+1}. {m}</span><button type="button" onClick={()=>removeFromDeptArray('mission',i)} className="text-red-500">Delete</button></div>))}</div></div>
+      <div><label className="block text-xs font-black text-slate-500 uppercase mb-2">Highlights</label>
+        <div className="grid grid-cols-3 gap-2"><input placeholder="Label e.g. Faculty" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newHighlight.label} onChange={e=>setNewHighlight({...newHighlight,label:e.target.value})} />
+        <input placeholder="Value e.g. 25+" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newHighlight.value} onChange={e=>setNewHighlight({...newHighlight,value:e.target.value})} />
+        <button type="button" onClick={()=>addToDeptArray('highlights',newHighlight,()=>setNewHighlight({label:'',value:''}))} className="bg-blue-600 text-white rounded-2xl font-black">+ Add</button></div>
+        <div className="space-y-2 mt-3">{(deptFormData.highlights||[]).map((h,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{h.label}: {h.value}</span><button type="button" onClick={()=>removeFromDeptArray('highlights',i)} className="text-red-500">Delete</button></div>))}</div></div>
+    </>)}
+
+    {deptModalTab==='curriculum' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Curriculum name e.g. Regulation 2021" className="border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={newCurriculum.name} onChange={e=>setNewCurriculum({...newCurriculum,name:e.target.value})} />
+        <input type="file" accept=".pdf" onChange={async e=>{ const f=e.target.files[0]; setNewCurriculumFile(f); await handleUploadDeptFile(f, url=>setNewCurriculum(prev=>({...prev,file_url:url}))); }} className="border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+      </div>
+      <button type="button" disabled={!newCurriculum.name} onClick={()=>addToDeptArray('curriculum',newCurriculum,()=>setNewCurriculum({name:'',file_url:'#'}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Curriculum</button>
+      <div className="space-y-2">{(deptFormData.curriculum||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{c.name} {c.file_url && c.file_url!=='#' && <a href={c.file_url} target="_blank" rel="noreferrer" className="text-blue-600">View PDF</a>}</span><button type="button" onClick={()=>removeFromDeptArray('curriculum',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='peo' && (<>
+      <div className="grid grid-cols-4 gap-2">
+        <select className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPeo.type} onChange={e=>setNewPeo({...newPeo,type:e.target.value})}><option>PEO</option><option>PSO</option><option>PO</option></select>
+        <input placeholder="Code e.g. PEO1" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPeo.code} onChange={e=>setNewPeo({...newPeo,code:e.target.value})} />
+        <input placeholder="Statement" className="col-span-2 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPeo.statement} onChange={e=>setNewPeo({...newPeo,statement:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('peo_pso_po',newPeo,()=>setNewPeo({type:'PEO',code:'',statement:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add PEO / PSO / PO</button>
+      <div className="space-y-2">{(deptFormData.peo_pso_po||[]).map((p,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>[{p.type}] {p.code} - {p.statement}</span><button type="button" onClick={()=>removeFromDeptArray('peo_pso_po',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='faculty' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Name" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.name} onChange={e=>setNewFaculty({...newFaculty,name:e.target.value})} />
+        <input placeholder="Designation" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.designation} onChange={e=>setNewFaculty({...newFaculty,designation:e.target.value})} />
+        <input placeholder="Qualification" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.qualification} onChange={e=>setNewFaculty({...newFaculty,qualification:e.target.value})} />
+        <input placeholder="Specialization" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.specialization} onChange={e=>setNewFaculty({...newFaculty,specialization:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('faculty',newFaculty,()=>setNewFaculty({name:'',designation:'',qualification:'',specialization:'',image_url:'/default-avatar.png'}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Dept Faculty</button>
+      <div className="space-y-2">{(deptFormData.faculty||[]).map((f,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{f.name} - {f.designation} ({f.qualification})</span><button type="button" onClick={()=>removeFromDeptArray('faculty',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='infra' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Lab / Facility name" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newInfra.name} onChange={e=>setNewInfra({...newInfra,name:e.target.value})} />
+        <input placeholder="Image URL" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newInfra.image_url} onChange={e=>setNewInfra({...newInfra,image_url:e.target.value})} />
+        <textarea placeholder="Description" className="col-span-2 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newInfra.description} onChange={e=>setNewInfra({...newInfra,description:e.target.value})} />
+        <input type="file" accept="image/*" onChange={e=>handleUploadDeptFile(e.target.files[0],url=>setNewInfra(prev=>({...prev,image_url:url})))} className="col-span-2 border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('infrastructure',newInfra,()=>setNewInfra({name:'',description:'',image_url:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Infrastructure</button>
+      <div className="space-y-2">{(deptFormData.infrastructure||[]).map((x,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{x.name} - {x.description}</span><button type="button" onClick={()=>removeFromDeptArray('infrastructure',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='advisory' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Name" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAdvisory.name} onChange={e=>setNewAdvisory({...newAdvisory,name:e.target.value})} />
+        <input placeholder="Role e.g. Industry Expert" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAdvisory.role} onChange={e=>setNewAdvisory({...newAdvisory,role:e.target.value})} />
+        <input placeholder="Designation" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAdvisory.designation} onChange={e=>setNewAdvisory({...newAdvisory,designation:e.target.value})} />
+        <input placeholder="Company" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAdvisory.company} onChange={e=>setNewAdvisory({...newAdvisory,company:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('advisory',newAdvisory,()=>setNewAdvisory({name:'',role:'',designation:'',company:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Advisory Member</button>
+      <div className="space-y-2">{(deptFormData.advisory||[]).map((a,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{a.name} - {a.role} ({a.company})</span><button type="button" onClick={()=>removeFromDeptArray('advisory',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='activities' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Activity title" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newActivity.title} onChange={e=>setNewActivity({...newActivity,title:e.target.value})} />
+        <input placeholder="Date" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newActivity.date} onChange={e=>setNewActivity({...newActivity,date:e.target.value})} />
+        <textarea placeholder="Description" className="col-span-2 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newActivity.description} onChange={e=>setNewActivity({...newActivity,description:e.target.value})} />
+        <input type="file" accept="image/*" onChange={e=>handleUploadDeptFile(e.target.files[0],url=>setNewActivity(prev=>({...prev,image_url:url})))} className="col-span-2 border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('activities',newActivity,()=>setNewActivity({title:'',date:'',description:'',image_url:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Activity</button>
+      <div className="space-y-2">{(deptFormData.activities||[]).map((a,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{a.title} - {a.date}</span><button type="button" onClick={()=>removeFromDeptArray('activities',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='achievements' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Achievement title" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAchievement.title} onChange={e=>setNewAchievement({...newAchievement,title:e.target.value})} />
+        <input type="file" accept="image/*" onChange={e=>handleUploadDeptFile(e.target.files[0],url=>setNewAchievement(prev=>({...prev,image_url:url})))} className="border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+        <textarea placeholder="Description" className="col-span-2 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAchievement.description} onChange={e=>setNewAchievement({...newAchievement,description:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('achievements',newAchievement,()=>setNewAchievement({title:'',description:'',image_url:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Achievement</button>
+      <div className="space-y-2">{(deptFormData.achievements||[]).map((a,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{a.title}</span><button type="button" onClick={()=>removeFromDeptArray('achievements',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='placements' && (<>
+      <div className="grid grid-cols-3 gap-3">
+        <input placeholder="Academic Year e.g. 2024-25" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPlacement.academic_year} onChange={e=>setNewPlacement({...newPlacement,academic_year:e.target.value})} />
+        <input placeholder="Students Placed" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPlacement.students_placed} onChange={e=>setNewPlacement({...newPlacement,students_placed:e.target.value})} />
+        <input placeholder="Average Salary" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPlacement.average_salary} onChange={e=>setNewPlacement({...newPlacement,average_salary:e.target.value})} />
+        <input placeholder="Image / File URL" className="col-span-3 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newPlacement.image_or_file} onChange={e=>setNewPlacement({...newPlacement,image_or_file:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('placements',newPlacement,()=>setNewPlacement({academic_year:'',students_placed:'',average_salary:'',image_or_file:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Placement</button>
+      <div className="space-y-2">{(deptFormData.placements||[]).map((p,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{p.academic_year} - {p.students_placed} placed, Avg {p.average_salary}</span><button type="button" onClick={()=>removeFromDeptArray('placements',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    {deptModalTab==='alumni' && (<>
+      <div className="grid grid-cols-2 gap-3">
+        <input placeholder="Name" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAlumni.name} onChange={e=>setNewAlumni({...newAlumni,name:e.target.value})} />
+        <input placeholder="Batch e.g. 2020-24" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAlumni.batch} onChange={e=>setNewAlumni({...newAlumni,batch:e.target.value})} />
+        <input placeholder="Designation" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAlumni.designation} onChange={e=>setNewAlumni({...newAlumni,designation:e.target.value})} />
+        <input placeholder="Company" className="border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAlumni.company} onChange={e=>setNewAlumni({...newAlumni,company:e.target.value})} />
+        <textarea placeholder="Feedback" className="col-span-2 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newAlumni.feedback} onChange={e=>setNewAlumni({...newAlumni,feedback:e.target.value})} />
+      </div>
+      <button type="button" onClick={()=>addToDeptArray('alumni',newAlumni,()=>setNewAlumni({name:'',batch:'',designation:'',company:'',feedback:''}))} className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black">+ Add Alumni</button>
+      <div className="space-y-2">{(deptFormData.alumni||[]).map((a,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl text-sm font-bold"><span>{a.name} ({a.batch}) - {a.designation}, {a.company}</span><button type="button" onClick={()=>removeFromDeptArray('alumni',i)} className="text-red-500">Delete</button></div>))}</div>
+    </>)}
+
+    <div className="flex gap-4 pt-4 sticky bottom-0 bg-white">
+      <button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button>
+      <button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Department</button>
+    </div>
+  </form>
+</div></div>
+)}
             {/* COE Modal */}
             {showCoeCircularsModal && (<div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"><div className="bg-white rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden"><div className="bg-slate-50 px-8 py-6 border-b flex justify-between items-center"><div><h3 className="text-xl font-black">{isEditing ? `Edit ${coeCircularsFormData.category}` : `Add New ${coeCircularsFormData.category}`}</h3></div><button onClick={() => setShowCoeCircularsModal(false)} className="text-2xl">&times;</button></div><form onSubmit={handleSaveCoeCirculars} className="p-8 space-y-6"><div><label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Academic Term</label><input type="text" required value={coeCircularsFormData.academic_term} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, academic_term: e.target.value })} className="w-full bg-slate-50 border rounded-xl px-5 py-4 font-medium" placeholder="e.g. AY: 2025-2026, EVEN Semester" /></div><div><label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Title</label><input type="text" required value={coeCircularsFormData.title} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, title: e.target.value })} className="w-full bg-slate-50 border rounded-xl px-5 py-4 font-medium" placeholder="e.g. Model Exam Time Table" /></div><div><label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">PDF File</label><input type="file" accept=".pdf" onChange={(e) => setCoeCircularsFile(e.target.files[0])} className="w-full bg-slate-50 border rounded-xl px-5 py-4" /></div><div className="flex justify-end gap-4"><button type="button" onClick={() => setShowCoeCircularsModal(false)} className="px-8 py-4 rounded-xl font-bold hover:bg-slate-100">Cancel</button><button type="submit" className="bg-blue-600 text-white px-8 py-4 rounded-xl font-bold">Save Entry</button></div></form></div></div>)}
             {/* Gallery Modal */}

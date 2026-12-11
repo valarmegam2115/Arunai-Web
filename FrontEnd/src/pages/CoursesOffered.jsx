@@ -36,6 +36,7 @@ export const UgCourses = () => {
     'B. Tech., Chemical Engineering',
     'B. Tech., Computer Science and Business Systems',
     'B. Tech., Information Technology'
+    
   ];
   return <CourseList title="UG Courses Offered" courses={ugCourses} />;
 };
