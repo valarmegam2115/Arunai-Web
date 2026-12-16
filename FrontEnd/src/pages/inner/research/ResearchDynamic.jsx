@@ -82,11 +82,30 @@ const ResearchDynamic = () => {
       <div style={{ flex: 1 }}>
         <h1 style={{ textAlign: 'center', margin: 0 }}>{page.title}</h1>
         <div style={{ width: 60, height: 4, background: '#E53935', margin: '10px auto' }}></div>
-        {page.intro && page.intro.split('\n\n').map((para, i) => (
-  para.trim() === 'Objectives'
-    ? <h3 key={i} style={{ margin: '24px 0 8px', borderLeft: '4px solid #E53935', paddingLeft: 10 }}>Objectives</h3>
-    : <p key={i} style={{ lineHeight: 1.8 }}>{para}</p>
-))}
+        {page.intro && (() => {
+          // Normalize: handle \r\n, single \n, and inline "Objectives" too
+          let parts = page.intro.replace(/\r\n/g, '\n').split(/\n\s*\n/);
+          // If still 1 part, split on the word Objectives
+          if (parts.length === 1 && parts[0].includes('Objectives')) {
+            parts = parts[0].split(/(Objectives)/);
+          }
+          return parts.map((para, i) => {
+            const text = para.trim();
+            if (!text) return null;
+            if (text === 'Objectives') {
+              return (
+                <h3 key={i} style={{ margin: '24px 0 8px', borderLeft: '4px solid #E53935', paddingLeft: 10, textAlign: 'left' }}>
+                  Objectives
+                </h3>
+              );
+            }
+            return (
+              <p key={i} style={{ lineHeight: 1.8, textAlign: 'justify', margin: '0 0 16px 0' }}>
+                {text}
+              </p>
+            );
+          });
+        })()}
         {page.items.length === 0 && <p>No records yet. Add from Admin.</p>}
 
         {isTablePage ? (
