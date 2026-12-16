@@ -831,7 +831,59 @@ const initDb = async () => {
                 ADD COLUMN IF NOT EXISTS au_id VARCHAR(50) DEFAULT '',
                 ADD COLUMN IF NOT EXISTS aicte_id VARCHAR(50) DEFAULT '';
         `);
+        // Create research_pages table - same style as faculty
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS research_pages (
+                id SERIAL PRIMARY KEY,
+                slug VARCHAR(100) UNIQUE NOT NULL,
+                title VARCHAR(255) NOT NULL,
+                icon VARCHAR(50) DEFAULT 'info',
+                sort_order INTEGER DEFAULT 0,
+                intro TEXT DEFAULT '',
+                is_active BOOLEAN DEFAULT TRUE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
 
+        // Create research_items table
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS research_items (
+                id SERIAL PRIMARY KEY,
+                page_slug VARCHAR(100) NOT NULL,
+                title VARCHAR(500) NOT NULL,
+                subtitle TEXT DEFAULT '',
+                description TEXT DEFAULT '',
+                link_url VARCHAR(500) DEFAULT '',
+                file_url VARCHAR(500) DEFAULT '',
+                category VARCHAR(100) DEFAULT '',
+                is_active BOOLEAN DEFAULT TRUE,
+                display_order INTEGER DEFAULT 999,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+
+        // Seed research_pages if empty - same style as gallery / departments
+        const { rows: researchPageRows } = await db.query(`SELECT COUNT(*) FROM research_pages`);
+        if (parseInt(researchPageRows[0].count) === 0) {
+            console.log('Seeding research_pages table...');
+            const initialResearchPages = [
+                { slug: 'about-research', title: 'About Research', icon: 'info', sort_order: 1, intro: 'Research at Arunai is vibrant, dynamic and innovative providing an exciting environment to excellence and discovery. With a strong emphasis on learning, teaching and research quality, Arunai provides opportunities for students to read in an environment where knowledge is constantly created and disseminated.' },
+                { slug: 'research-advisory-committee', title: 'Research Advisory Committee Members', icon: 'group', sort_order: 2, intro: '' },
+                { slug: 'research-centres', title: 'Research Centres', icon: 'layers', sort_order: 3, intro: '' },
+                { slug: 'recognized-supervisor-list', title: 'Recognized Supervisor List', icon: 'list', sort_order: 4, intro: '' },
+                { slug: 'funded-projects', title: 'Funded Projects', icon: 'person', sort_order: 5, intro: '' },
+                { slug: 'publication', title: 'Publication', icon: 'article', sort_order: 6, intro: '' },
+                { slug: 'patent', title: 'Patent', icon: 'star', sort_order: 7, intro: '' },
+                { slug: 'memorandum-of-understanding', title: 'Memorandum of Understanding', icon: 'handshake', sort_order: 8, intro: '' },
+            ];
+            for (const item of initialResearchPages) {
+                await db.query(
+                    `INSERT INTO research_pages (slug, title, icon, sort_order, intro) VALUES ($1, $2, $3, $4, $5)`,
+                    [item.slug, item.title, item.icon, item.sort_order, item.intro]
+                );
+            }
+            console.log('research_pages seeded successfully.');
+        }
 
 
 

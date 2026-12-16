@@ -26,18 +26,11 @@
   import OrgStructure from './pages/inner/about/OrgStructure'
 
 
-  import AboutResearch from './pages/inner/AboutResearch'
+  
   import DeptPage from './pages/inner/DeptPage'
-
+  import ResearchDynamic from './pages/inner/research/ResearchDynamic'
   // Research Pages
-  import ResearchAdvisory from './pages/inner/research/ResearchAdvisory'
-  import ResearchCentres from './pages/inner/research/ResearchCentres'
-  import RecognizedSupervisors from './pages/inner/research/RecognizedSupervisors'
-  import FundedProjects from './pages/inner/research/FundedProjects'
-  import Publication from './pages/inner/research/Publication'
-  import Patent from './pages/inner/research/Patent'
-  import MoU from './pages/inner/research/MoU'
-
+  
   // Admin pages
   import AdminLogin from './pages/AdminLogin'
   import AdminDashboard from './pages/AdminDashboard'
@@ -76,7 +69,7 @@
 
 
   import AdminFaculty from './pages/admin/AdminFaculty';
-
+  import AdminResearch from './pages/admin/AdminResearch';
 
   // Department slugs from sidebarConfig
   const deptSlugs = [
@@ -108,15 +101,17 @@
     { path: '/academics/courses/pg',          component: <PgCourses /> },
 
     // Research section
-    { path: '/research',                      component: <AboutResearch /> },
-    { path: '/research/advisory',             component: <ResearchAdvisory /> },
-    { path: '/research/centres',              component: <ResearchCentres /> },
-    { path: '/research/supervisors',          component: <RecognizedSupervisors /> },
-    { path: '/research/funded-projects',      component: <FundedProjects /> },
-    { path: '/research/publication',          component: <Publication /> },
-    { path: '/research/patent',               component: <Patent /> },
-    { path: '/research/mou',                  component: <MoU /> },
+        // Research section - 1 dynamic component, 8 URLs
+    { path: '/research',                      component: <ResearchDynamic /> },
+    { path: '/research/advisory',             component: <ResearchDynamic /> },
+    { path: '/research/centres',              component: <ResearchDynamic /> },
+    { path: '/research/supervisors',          component: <ResearchDynamic /> },
+    { path: '/research/funded-projects',      component: <ResearchDynamic /> },
+    { path: '/research/publication',          component: <ResearchDynamic /> },
+    { path: '/research/patent',               component: <ResearchDynamic /> },
+    { path: '/research/mou',                  component: <ResearchDynamic /> },
 
+    
     // Facilities section
     { path: '/facilities',                    component: <FacilitiesPage facility="library" /> },
     { path: '/facilities/hostel',             component: <FacilitiesPage facility="hostel" /> },
@@ -202,7 +197,8 @@
     { path: '/admin/dashboard',     component: <AdminDashboard /> },
     { path: '/documents',           component: <DocumentsPage /> },
     { path: '/admin/faculty',       component: <AdminFaculty /> },
-
+    { path: '/admin/research',      component: <AdminResearch /> },
+    
     { path: '/iic',                 component: <IIC /> },
     { path: '/nirf',                component: <NIRF /> },
     { path: '/ugc',                 component: <UGC />   },
