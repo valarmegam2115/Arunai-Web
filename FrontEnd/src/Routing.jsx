@@ -101,7 +101,7 @@
     { path: '/academics/courses/pg',          component: <PgCourses /> },
 
     // Research section
-        // Research section - 1 dynamic component, 8 URLs
+      
     { path: '/research',                      component: <ResearchDynamic /> },
     { path: '/research/advisory',             component: <ResearchDynamic /> },
     { path: '/research/centres',              component: <ResearchDynamic /> },
@@ -110,7 +110,7 @@
     { path: '/research/publication',          component: <ResearchDynamic /> },
     { path: '/research/patent',               component: <ResearchDynamic /> },
     { path: '/research/mou',                  component: <ResearchDynamic /> },
-
+    { path: '/research/book-chapter',                  component: <ResearchDynamic /> },
     
     // Facilities section
     { path: '/facilities',                    component: <FacilitiesPage facility="library" /> },
