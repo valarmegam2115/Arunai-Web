@@ -62,8 +62,8 @@ const ResearchDynamic = () => {
 
   const isTablePage = ['research-advisory-committee', 'recognized-supervisor-list', 'research-centres'].includes(currentSlug);
 
-  return (
-    <div style={{ display: 'flex', gap: 20, maxWidth: 1200, margin: '0 auto', padding: 20, alignItems: 'flex-start' }}>
+    return (
+    <div style={{ display: 'flex', gap: 32, maxWidth: 1150, margin: '0 auto', padding: '20px', alignItems: 'flex-start' }}>
       <div style={{ width: 280, background: '#0A2A7A', borderRadius: 12, overflow: 'hidden', flexShrink: 0 }}>
         <div style={{ background: '#F5B301', padding: '12px 16px', fontWeight: 800, letterSpacing: 1 }}>RESEARCH</div>
         {menus.map(m => (
@@ -79,13 +79,11 @@ const ResearchDynamic = () => {
         ))}
       </div>
 
-      <div style={{ flex: 1 }}>
-        <h1 style={{ textAlign: 'center', margin: 0 }}>{page.title}</h1>
-        <div style={{ width: 60, height: 4, background: '#E53935', margin: '10px auto' }}></div>
-        {page.intro && (() => {
-          // Normalize: handle \r\n, single \n, and inline "Objectives" too
+            <div style={{ flex: 1, maxWidth: 720, margin: '0 auto' }}>
+        <h1 style={{ textAlign: 'center', margin: 0, fontSize: 22, fontWeight: 800 }}>{page.title}</h1>
+        <div style={{ width: 60, height: 4, background: '#E53935', margin: '10px auto 20px auto' }}></div>
+                {page.intro && (() => {
           let parts = page.intro.replace(/\r\n/g, '\n').split(/\n\s*\n/);
-          // If still 1 part, split on the word Objectives
           if (parts.length === 1 && parts[0].includes('Objectives')) {
             parts = parts[0].split(/(Objectives)/);
           }
@@ -94,13 +92,13 @@ const ResearchDynamic = () => {
             if (!text) return null;
             if (text === 'Objectives') {
               return (
-                <h3 key={i} style={{ margin: '24px 0 8px', borderLeft: '4px solid #E53935', paddingLeft: 10, textAlign: 'left' }}>
+                <h3 key={i} style={{ margin: '28px 0 12px', paddingLeft: 10, borderLeft: '4px solid #E53935', fontSize: 19, fontWeight: 800, textAlign: 'left' }}>
                   Objectives
                 </h3>
               );
             }
             return (
-              <p key={i} style={{ lineHeight: 1.8, textAlign: 'justify', margin: '0 0 16px 0' }}>
+              <p key={i} style={{ lineHeight: 1.9, fontSize: 15, textAlign: 'justify', textJustify: 'inter-word', wordSpacing: '0.5px', margin: '0 0 16px 0' }}>
                 {text}
               </p>
             );
