@@ -1,5 +1,5 @@
 import { API_URL } from "../utils/api";
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination, Autoplay } from 'swiper/modules'
 import 'swiper/css'
@@ -7,7 +7,9 @@ import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
 
+
 const Img = '/hero-image.png'
+const HeroVideo = '/videos/hero-video.mp4'
 const Coursepg = '/course/course-pg.png'
 const Courseug = '/course/course-ug.png'
 const CourseResearch = '/course/course-research.png'
@@ -48,13 +50,19 @@ const WifiCampus = Coursepg
 const SportsFacilities = CourseResearch
 
 const Home = ({ showHero = false }) => {
-  const heroStyle = {
-    backgroundImage: `url(${Img})`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    backgroundAttachment: 'fixed',
-    maxHeight: '80vh',
-  }
+  const [showVideo, setShowVideo] = useState(false)
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    if (!showVideo) {
+      const timer = setTimeout(() => setShowVideo(true), 10000)
+      return () => clearTimeout(timer)
+    } else if (videoRef.current) {
+      videoRef.current.currentTime = 0
+      videoRef.current.play().catch(() => {})
+    }
+  }, [showVideo])
+  
 
   const innerStyle = {
     fontFamily: "Source Serif Pro",
@@ -331,23 +339,42 @@ const Home = ({ showHero = false }) => {
     <>
       {showHero && (
         <>
-          <section
-            className="relative h-[120vh] bg-cover bg-center text-white"
-            style={heroStyle}
-          >
+                    <section className="relative overflow-hidden text-white bg-black" style={{ height: '80vh' }}>
+            <img
+              src={Img}
+              alt="Arunai"
+              className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+              style={{ opacity: showVideo ? 0 : 1 }}
+            />
+
+            <video
+              ref={videoRef}
+              className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+              style={{ opacity: showVideo ? 1 : 0 }}
+              muted
+              playsInline
+              preload="auto"
+              poster={Img}
+              onEnded={() => setShowVideo(false)}
+            >
+              <source src={HeroVideo} type="video/mp4" />
+            </video>
+
+            <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/10 via-black/5 to-black/25" />
+
             <div className="absolute inset-0 z-40 flex items-center justify-center px-4">
               <div className="text-center max-w-6xl">
                 <h1
-                  className="hero-title text-[3rem] sm:text-[4rem] md:text-[5rem] lg:text-[6rem] leading-tight tracking-wide text-white mb-4"
+                  className="hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-tight tracking-wide text-white mb-4"
                   style={innerStyle}
                 >
                   ARUNAI
                 </h1>
               </div>
             </div>
+          </section>          
 
-            <div className="absolute inset-0 z-0 bg-gradient-to-r from-black/10 via-black/5 to-black/25" />
-          </section>
+
           <div className="bg-[#001a66] py-2 text-white">
             <marquee
               behavior="scroll"
