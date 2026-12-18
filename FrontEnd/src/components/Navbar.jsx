@@ -193,9 +193,7 @@ const SimpleDropdown = ({ item, pathname, scrolled }) => {
         onClick={() => setOpen(o => !o)}
       >
         <span className={`nav-underline-effect ${active ? 'active-underline' : ''}`}>{item.label}</span>
-        <svg className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} fill="currentColor" viewBox="0 0 24 24">
-          <path d="M7 10l5 5 5-5z" />
-        </svg>
+    
       </button>
 
       {open && (
