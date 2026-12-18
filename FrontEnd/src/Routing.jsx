@@ -7,6 +7,7 @@
   import Home from './pages/Home'
   import NISP from './pages/NISP'
   import NIRF from './pages/NIRF'
+  import AISHE from './pages/AISHE'
   import IIC from './pages/IIC'
   import UGC from './pages/UGC'
   import IQAC from './pages/IQAC'
@@ -201,6 +202,7 @@
     
     { path: '/iic',                 component: <IIC /> },
     { path: '/nirf',                component: <NIRF /> },
+        { path: '/aishe',               component: <AISHE /> },
     { path: '/ugc',                 component: <UGC />   },
     { path: '/iqac',                component: <IQAC />  },
     { path: '/contactus', component: <ContactUs /> },

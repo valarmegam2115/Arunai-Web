@@ -15,6 +15,8 @@ const topNavConfig = [
   { label: 'NISP', path: '/nisp' },
   { label: 'IIC', path: '/iic' },
   { label: 'NIRF', path: '/nirf' },
+    { label: 'AISHE', path: '/aishe' },
+  //{ label: 'NAAC', path: '/naac' },
   { label: 'IQAC', path: '/iqac' },
   { label: 'GALLERY', path: '/gallery' },
   { label: 'CONTACT', path: '/contactus' },
@@ -95,7 +97,18 @@ const mainNavConfig = [
   },
   { label: 'PLACEMENT', path: '/placement/Overview' },
 
-  { label: 'MANDATORY DISCLOSURE', path: '/approvals/MandatoryDisclosure' },
+    {
+    label: 'MANDATORY DISCLOSURE',
+    dropdown: [
+      { label: 'Mandatory Disclosure', path: '/approvals/MandatoryDisclosure' },
+      { label: 'AICTE Approvals', path: '/approvals/AICTE' },
+      { label: 'Anna University Affiliations', path: '/approvals/AUC' },
+      { label: 'NBA Approvals', path: '/approvals/NBA' },
+      { label: 'NAAC Approvals', path: '/approvals/NAAC' },
+      { label: 'Autonomous Approvals', path: '/approvals/Autonomous' },
+      { label: 'ISO Approvals', path: '/approvals/ISO' },
+    ],
+  },
 
 
   { label: 'COE', path: '/coe/aboutCOE' },

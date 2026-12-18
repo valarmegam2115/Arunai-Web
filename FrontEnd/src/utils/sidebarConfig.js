@@ -97,7 +97,18 @@ export const placementSidebar = {
 export const approvalSidebar = {
   title: 'Institutional Approvals',
   links: [
-    { label: 'Mandatory Disclosure', path: '/approvals/MandatoryDisclosure', icon: 'star' },
+      {
+    label: 'MANDATORY DISCLOSURE',
+    dropdown: [
+      { label: 'Mandatory Disclosure', path: '/approvals/MandatoryDisclosure' },
+      { label: 'AICTE Approvals', path: '/approvals/AICTE' },
+      { label: 'Anna University Affiliations', path: '/approvals/AUC' },
+      { label: 'NBA Approvals', path: '/approvals/NBA' },
+      { label: 'NAAC Approvals', path: '/approvals/NAAC' },
+      { label: 'Autonomous Approvals', path: '/approvals/Autonomous' },
+      { label: 'ISO Approvals', path: '/approvals/ISO' },
+    ],
+  },
     { label: 'AICTE Approvals', path: '/approvals/AICTE', icon: 'star' },
     { label: 'Anna University Affiiations', path: '/approvals/AUC', icon: 'star' },
     { label: 'NBA Approvals', path: '/approvals/NBA', icon: 'star' },
