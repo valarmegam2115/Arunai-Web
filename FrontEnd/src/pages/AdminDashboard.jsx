@@ -37,8 +37,11 @@ const AdminDashboard = () => {
     const [galleryData, setGalleryData] = useState([]);
     const [showGalleryModal, setShowGalleryModal] = useState(false);
     const [galleryFormData, setGalleryFormData] = useState({ id: null, category: 'AECOFEST 2026', media_type: 'photo', media_url: '' });
-    const [galleryImageFile, setGalleryImageFile] = useState(null);
-    const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+        const [galleryImageFile, setGalleryImageFile] = useState(null);
+    const [galleryImageFiles, setGalleryImageFiles] = useState([]);
+    const [galleryUploadProgress, setGalleryUploadProgress] = useState('');
+        const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+    const [selectedGalleryYear, setSelectedGalleryYear] = useState('All');
     const [customCategory, setCustomCategory] = useState('');
     const [useCustomCategory, setUseCustomCategory] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -169,7 +172,7 @@ const AdminDashboard = () => {
         } else if (activeTab === 'gallery') {
             if (item) { setGalleryFormData(item); setUseCustomCategory(!["AECOFEST 2026", "Achievers Day 2026", "Sports Day 2026", "Project Expo 2026", "Women's Day 2026", "Republic Day 2026", "Alumni Meet 2026", "Freshers Day 2025", "Graduation Day 2025", "CREATOR 25"].includes(item.category)); setCustomCategory(item.category); }
             else { setGalleryFormData({ id: null, category: 'AECOFEST 2026', media_type: 'photo', media_url: '' }); setUseCustomCategory(false); setCustomCategory(''); }
-            setGalleryImageFile(null); setShowGalleryModal(true);
+                        setGalleryImageFile(null); setGalleryImageFiles([]); setShowGalleryModal(true);
         } else if (activeTab === 'extra_curricular') {
             if (item) setExtraFormData(item); else setExtraFormData({ id: null, title: '', description: '', image: '', link: '#' });
             setExtraImageFile(null); setShowExtraModal(true);
@@ -276,17 +279,69 @@ const AdminDashboard = () => {
         const token = localStorage.getItem('adminToken');
         try { const res = await fetch(`${API_URL}/api/faculty/${id}/toggle`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` } }); const data = await res.json(); if (data.success) fetchAllData(); else alert(data.message || 'Error toggling faculty'); } catch (err) { alert('Failed to connect to the server.'); }
     };
-    const handleSaveGallery = async (e) => {
-        e.preventDefault(); const token = localStorage.getItem('adminToken'); let mediaUrl = galleryFormData.media_url; const finalCategory = useCustomCategory ? customCategory : galleryFormData.category;
+        const handleSaveGallery = async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('adminToken');
+        const finalCategory = useCustomCategory ? customCategory : galleryFormData.category;
         if (!finalCategory) { alert('Please specify a category.'); return; }
         try {
             setIsUploadingGallery(true);
-            if (galleryFormData.media_type === 'photo' && galleryImageFile) { const uploadData = new FormData(); uploadData.append('file', galleryImageFile); const uploadRes = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: uploadData }); const uploadJson = await uploadRes.json(); if (uploadJson.success) mediaUrl = uploadJson.data.url; else { alert(uploadJson.message || 'Error uploading photo'); setIsUploadingGallery(false); return; } }
-            else if (galleryFormData.media_type === 'photo' && !mediaUrl && !isEditing) { alert('Please select an image to upload.'); setIsUploadingGallery(false); return; }
-            else if (galleryFormData.media_type === 'video' && !mediaUrl) { alert('Please enter a video URL.'); setIsUploadingGallery(false); return; }
-            const url = isEditing ? `${API_URL}/api/gallery/${galleryFormData.id}` : `${API_URL}/api/gallery`; const method = isEditing ? 'PUT' : 'POST'; const payload = { ...galleryFormData, category: finalCategory, media_url: mediaUrl };
-            const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(payload) }); const data = await res.json(); if (data.success) { fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving gallery item');
-        } catch (err) { console.error('Error saving gallery item:', err); alert('Failed to connect to the server.'); } finally { setIsUploadingGallery(false); }
+            if (galleryFormData.media_type === 'video') {
+                if (!galleryFormData.media_url) { alert('Please enter a video URL.'); return; }
+                const url = isEditing ? `${API_URL}/api/gallery/${galleryFormData.id}` : `${API_URL}/api/gallery`;
+                const res = await fetch(url, { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...galleryFormData, category: finalCategory }) });
+                const data = await res.json();
+                if (data.success) { await fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving gallery item');
+                return;
+            }
+            const files = galleryImageFiles.length ? galleryImageFiles : (galleryImageFile ? [galleryImageFile] : []);
+            if (!files.length && !isEditing) { alert('Please select image(s) to upload.'); return; }
+            if (!files.length && isEditing) {
+                const res = await fetch(`${API_URL}/api/gallery/${galleryFormData.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...galleryFormData, category: finalCategory }) });
+                const data = await res.json();
+                if (data.success) { await fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving gallery item');
+                return;
+            }
+
+            let done = 0;
+            let failed = 0;
+            setGalleryUploadProgress(`Uploading 0 / ${files.length}`);
+
+            const uploadOne = async (file, index) => {
+                const uploadData = new FormData();
+                uploadData.append('file', file);
+                const uploadRes = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: uploadData });
+                const uploadJson = await uploadRes.json();
+                if (!uploadJson.success) throw new Error(uploadJson.message || 'Upload failed: ' + file.name);
+                const isFirstEdit = isEditing && index === 0;
+                const url = isFirstEdit ? `${API_URL}/api/gallery/${galleryFormData.id}` : `${API_URL}/api/gallery`;
+                const res = await fetch(url, {
+                    method: isFirstEdit ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ category: finalCategory, media_type: 'photo', media_url: uploadJson.data.url })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message || 'Save failed: ' + file.name);
+            };
+
+            // 3 parallel at a time - safe for 15, 30, 50 images
+            for (let i = 0; i < files.length; i += 3) {
+                const batch = files.slice(i, i + 3);
+                const results = await Promise.allSettled(batch.map((file, j) => uploadOne(file, i + j)));
+                results.forEach(r => { if (r.status === 'fulfilled') done++; else { failed++; console.error(r.reason); } });
+                setGalleryUploadProgress(`Uploading ${done + failed} / ${files.length}`);
+            }
+
+            alert(done + ' image(s) uploaded to ' + finalCategory + (failed ? '\n' + failed + ' failed - check file size' : ''));
+            await fetchAllData();
+            if (!failed) handleCloseModal();
+        } catch (err) {
+            console.error('Error saving gallery item:', err);
+            alert(err.message || 'Failed to connect to the server.');
+        } finally {
+            setIsUploadingGallery(false);
+            setGalleryUploadProgress('');
+        }
     };
     const handleSaveCarousel = async (e) => {
         e.preventDefault(); const token = localStorage.getItem('adminToken'); let imageUrl = carouselFormData.image;
@@ -572,6 +627,98 @@ const AdminDashboard = () => {
             {showCouncilMeetingModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">Council Meeting</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveCouncilMeeting} className="p-8 space-y-6"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Meeting Title</label><input type="text" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={councilMeetingFormData.title} onChange={(e) => setCouncilMeetingFormData({ ...councilMeetingFormData, title: e.target.value })} /></div><div className="grid grid-cols-2 gap-4"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Display Order</label><input type="number" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={councilMeetingFormData.display_order} onChange={(e) => setCouncilMeetingFormData({ ...councilMeetingFormData, display_order: parseInt(e.target.value) || 0 })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">PDF Upload</label><input type="file" accept=".pdf" onChange={(e) => setCouncilMeetingFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div></div><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Meeting</button></div></form></div></div>)}
             {showConductModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">Code of Conduct</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveConduct} className="p-8 space-y-6"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Title</label><input type="text" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={conductFormData.title} onChange={(e) => setConductFormData({ ...conductFormData, title: e.target.value })} /></div><div className="grid grid-cols-2 gap-4"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Display Order</label><input type="number" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={conductFormData.display_order} onChange={(e) => setConductFormData({ ...conductFormData, display_order: parseInt(e.target.value) || 0 })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">PDF Upload</label><input type="file" accept=".pdf" onChange={(e) => setConductFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div></div><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Document</button></div></form></div></div>)}
             {showRecruitersModal && (<div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4"><div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"><div className="p-8 border-b flex justify-between items-center"><h3 className="text-2xl font-black">Recruiter</h3><button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button></div><form onSubmit={handleSaveRecruiter} className="p-8 space-y-6"><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Company Name</label><input type="text" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={recruitersFormData.company_name} onChange={(e) => setRecruitersFormData({ ...recruitersFormData, company_name: e.target.value })} /></div><div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Company Logo</label><input type="file" accept="image/*" onChange={(e) => setRecruitersImageFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" /></div><div className="flex gap-4 pt-4"><button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button><button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Recruiter</button></div></form></div></div>)}
+
+
+                       {showGalleryModal && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h- overflow-y-auto">
+                    <div className="p-5 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                        <div>
+                            <h3 className="text-xl font-black">{isEditing ? 'Edit Gallery' : 'New Gallery'}</h3>
+                            <p className="text-slate-500 text-xs mt-0.5">Photo or video for gallery page.</p>
+                        </div>
+                        <button onClick={handleCloseModal} className="w-9 h-9 rounded-full hover:bg-slate-200 text-2xl">&times;</button>
+                    </div>
+
+                    <form onSubmit={handleSaveGallery} className="p-5 space-y-3">
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Category</label>
+                            {!useCustomCategory ? (
+                                <select className="w-full border-2 border-slate-100 rounded-xl p-2.5 bg-slate-50 font-bold"
+                                    value={galleryFormData.category}
+                                    onChange={(e) => {
+                                        if (e.target.value === '__custom__') { setUseCustomCategory(true); setCustomCategory(''); }
+                                        else setGalleryFormData({ ...galleryFormData, category: e.target.value });
+                                    }}>
+                                    <option value="AECOFEST 2026">AECOFEST 2026</option>
+                                    <option value="Achievers Day 2026">Achievers Day 2026</option>
+                                    <option value="Sports Day 2026">Sports Day 2026</option>
+                                    <option value="Project Expo 2026">Project Expo 2026</option>
+                                    <option value="Women's Day 2026">Women's Day 2026</option>
+                                    <option value="Republic Day 2026">Republic Day 2026</option>
+                                    <option value="Alumni Meet 2026">Alumni Meet 2026</option>
+                                    <option value="Freshers Day 2025">Freshers Day 2025</option>
+                                    <option value="Graduation Day 2025">Graduation Day 2025</option>
+                                    <option value="CREATOR 25">CREATOR 25</option>
+                                    <option value="__custom__">+ New Category...</option>
+                                </select>
+                            ) : (
+                                <div className="flex gap-2">
+                                    <input type="text" required placeholder="Type new category name"
+                                        className="flex-1 border-2 border-slate-100 rounded-xl p-2.5 bg-slate-50 font-bold"
+                                        value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} />
+                                    <button type="button" onClick={() => setUseCustomCategory(false)}
+                                        className="px-4 rounded-xl bg-slate-100 font-black text-xs uppercase">List</button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Media Type</label>
+                            <select className="w-full border-2 border-slate-100 rounded-xl p-2.5 bg-slate-50 font-bold"
+                                value={galleryFormData.media_type}
+                                onChange={(e) => setGalleryFormData({ ...galleryFormData, media_type: e.target.value })}>
+                                <option value="photo">Photo</option>
+                                <option value="video">Video</option>
+                            </select>
+                        </div>
+
+                        {galleryFormData.media_type === 'photo' ? (
+                            <div>
+                                <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Photo Upload - Multiple Allowed</label>
+                                <input type="file" accept="image/*" multiple
+                                    onChange={(e) => { const files = Array.from(e.target.files); setGalleryImageFiles(files); setGalleryImageFile(files[0] || null); }}
+                                    className="w-full border-2 border-dashed rounded-xl p-2.5 bg-slate-50" />
+                                {galleryImageFiles.length > 0 && (
+                                    <p className="text-xs font-black text-blue-600 mt-1">{galleryImageFiles.length} image(s) selected</p>
+                                )}
+                                {galleryFormData.media_url && galleryImageFiles.length === 0 && (
+                                    <img src={galleryFormData.media_url} alt="" className="w-full h-28 object-cover rounded-xl mt-2 border" />
+                                )}
+                            </div>
+                        ) : (
+                            <div>
+                                <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Video URL</label>
+                                <input type="text" required placeholder="https://youtube.com/..."
+                                    className="w-full border-2 border-slate-100 rounded-xl p-2.5 bg-slate-50 font-bold"
+                                    value={galleryFormData.media_url}
+                                    onChange={(e) => setGalleryFormData({ ...galleryFormData, media_url: e.target.value })} />
+                            </div>
+                        )}
+
+                        <div className="flex gap-3 pt-2 sticky bottom-0 bg-white pb-1">
+                            <button type="button" onClick={handleCloseModal} className="flex-1 py-3 font-black rounded-xl bg-slate-100 uppercase text-xs">Cancel</button>
+                            <button type="submit" disabled={isUploadingGallery} className="flex-[2] bg-[#001a66] text-white py-3 font-black rounded-xl uppercase text-xs disabled:opacity-50">
+                                {isUploadingGallery ? (galleryUploadProgress || 'Uploading...') : isEditing ? 'Update Gallery' : 'Save Gallery'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            )}
+
+
+
 
             {/* NOTE: Dept / COE / Gallery modals are unchanged from your original file — keep them as they were. If you replaced the whole file with this version, re-add those 3 modals from your backup file before saving. */}
         </div>
