@@ -100,6 +100,11 @@ const AdminDashboard = () => {
     const [newPlacement, setNewPlacement] = useState({ academic_year: '', students_placed: '', average_salary: '', image_or_file: '' });
     const [newAlumni, setNewAlumni] = useState({ name: '', batch: '', designation: '', company: '', feedback: '' });
     const [newAdvisory, setNewAdvisory] = useState({ name: '', role: '', designation: '', company: '' });
+    const [showPasswordModal, setShowPasswordModal] = useState(false);
+    const [passwordFormData, setPasswordFormData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+
 
     useEffect(() => {
         const token = localStorage.getItem('adminToken');
@@ -153,6 +158,26 @@ const AdminDashboard = () => {
     };
 
     const handleLogout = () => { localStorage.removeItem('adminToken'); navigateTo('/'); };
+
+
+        const handleChangePassword = async (e) => {
+        e.preventDefault();
+        if (passwordFormData.newPassword !== passwordFormData.confirmPassword) { alert('New password and confirm password do not match'); return; }
+        if (passwordFormData.newPassword.length < 8) { alert('New password must be at least 8 characters'); return; }
+        setIsChangingPassword(true);
+        try {
+            const res = await fetch(`${API_URL}/api/auth/change-password`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('adminToken')}` },
+                body: JSON.stringify({ currentPassword: passwordFormData.currentPassword, newPassword: passwordFormData.newPassword })
+            });
+            const data = await res.json();
+            if (data.success) { alert('Password changed successfully. Please login again.'); setShowPasswordModal(false); handleLogout(); }
+            else alert(data.message || 'Error changing password');
+        } catch (err) { alert('Failed to connect to the server.'); }
+        finally { setIsChangingPassword(false); }
+    };
+
 
     const handleOpenModal = (item = null) => {
         setIsEditing(!!item);
@@ -548,7 +573,13 @@ const AdminDashboard = () => {
                         </div>
                     ))}
                 </nav>
-                <div className="p-6 border-t border-white/10 bg-[#001450]"><button onClick={handleLogout} className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-4 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2"><span>🚪</span> Logout</button></div>
+                
+                <div className="p-6 border-t border-white/10 bg-[#001450] space-y-3">
+                    <button onClick={() => { setPasswordFormData({ currentPassword: '', newPassword: '', confirmPassword: '' }); setShowPasswordModal(true); }} className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2"><span>🔑</span> Change Password</button>
+                    <button onClick={handleLogout} className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-4 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2"><span>🚪</span> Logout</button>
+                </div>
+
+
             </aside>
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <header className="bg-white/90 backdrop-blur border-b border-slate-200 h-24 flex items-center justify-between px-8 lg:px-12 flex-shrink-0 z-20 shadow-sm">
@@ -717,7 +748,28 @@ const AdminDashboard = () => {
             </div>
             )}
 
-
+            {showPasswordModal && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+                    <div className="p-8 border-b flex justify-between items-center">
+                        <h3 className="text-2xl font-black">Change Password</h3>
+                        <button onClick={() => setShowPasswordModal(false)} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button>
+                    </div>
+                    <form onSubmit={handleChangePassword} className="p-8 space-y-5">
+                        <div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Current Password</label>
+                        <input type="password" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={passwordFormData.currentPassword} onChange={(e) => setPasswordFormData({ ...passwordFormData, currentPassword: e.target.value })} /></div>
+                        <div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">New Password (min 8)</label>
+                        <input type="password" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={passwordFormData.newPassword} onChange={(e) => setPasswordFormData({ ...passwordFormData, newPassword: e.target.value })} /></div>
+                        <div><label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Confirm New Password</label>
+                        <input type="password" required className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={passwordFormData.confirmPassword} onChange={(e) => setPasswordFormData({ ...passwordFormData, confirmPassword: e.target.value })} /></div>
+                        <div className="flex gap-4 pt-2">
+                            <button type="button" onClick={() => setShowPasswordModal(false)} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button>
+                            <button type="submit" disabled={isChangingPassword} className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs disabled:opacity-50">{isChangingPassword ? 'Changing...' : 'Change Password'}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            )}
 
 
             {/* NOTE: Dept / COE / Gallery modals are unchanged from your original file — keep them as they were. If you replaced the whole file with this version, re-add those 3 modals from your backup file before saving. */}
