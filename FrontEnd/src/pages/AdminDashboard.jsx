@@ -772,6 +772,43 @@ const AdminDashboard = () => {
             )}
 
 
+            {showCoeCircularsModal && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+                    <div className="p-8 border-b flex justify-between items-center">
+                        <h3 className="text-2xl font-black">{isEditing ? 'Edit COE Entry' : 'New COE Entry'}</h3>
+                        <button onClick={handleCloseModal} className="w-10 h-10 rounded-full hover:bg-slate-200 text-2xl">&times;</button>
+                    </div>
+                    <form onSubmit={handleSaveCoeCirculars} className="p-8 space-y-6">
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Category</label>
+                            <select className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={coeCircularsFormData.category} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, category: e.target.value })}>
+                                <option value="Circulars & Notifications">Circulars & Notifications</option>
+                                <option value="Exam Time Table">Exam Time Table</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Academic Term</label>
+                            <input type="text" placeholder="e.g. Odd Semester 2026-27" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={coeCircularsFormData.academic_term || ''} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, academic_term: e.target.value })} />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Title *</label>
+                            <input type="text" required placeholder="Enter title" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={coeCircularsFormData.title} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, title: e.target.value })} />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">File Upload (PDF)</label>
+                            <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={(e) => setCoeCircularsFile(e.target.files[0])} className="w-full border-2 border-dashed rounded-2xl p-3 bg-slate-50" />
+                            {coeCircularsFormData.file_url && coeCircularsFormData.file_url !== '#' && <p className="text-xs text-blue-600 mt-1 truncate">{coeCircularsFormData.file_url}</p>}
+                        </div>
+                        <div className="flex gap-4 pt-4">
+                            <button type="button" onClick={handleCloseModal} className="flex-1 py-4 font-black rounded-2xl bg-slate-100 uppercase text-xs">Cancel</button>
+                            <button type="submit" className="flex-[2] bg-[#001a66] text-white py-4 font-black rounded-2xl uppercase text-xs">Save Entry</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            )}
+
             {/* NOTE: Dept / COE / Gallery modals are unchanged from your original file — keep them as they were. If you replaced the whole file with this version, re-add those 3 modals from your backup file before saving. */}
         </div>
     );
