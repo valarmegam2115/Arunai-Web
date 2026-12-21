@@ -71,6 +71,8 @@ const AdminDashboard = () => {
     const [showCoeCircularsModal, setShowCoeCircularsModal] = useState(false);
     const [coeCircularsFormData, setCoeCircularsFormData] = useState({ id: null, category: 'Circulars & Notifications', academic_term: '', title: '', file_url: '#' });
     const [coeCircularsFile, setCoeCircularsFile] = useState(null);
+        const [useCustomCoeTerm, setUseCustomCoeTerm] = useState(false);
+    const [customCoeTerm, setCustomCoeTerm] = useState('');
     const [isUploadingCoeCirculars, setIsUploadingCoeCirculars] = useState(false);
     const [calendarFormData, setCalendarFormData] = useState({ id: null, title: '', file_url: '#', display_order: 0 });
     const [calendarFile, setCalendarFile] = useState(null);
@@ -226,11 +228,13 @@ const AdminDashboard = () => {
         } else if (activeTab === 'list_of_recruiters') {
             if (item) setRecruitersFormData(item); else setRecruitersFormData({ id: null, company_name: '', logo_url: '' });
             setRecruitersImageFile(null); setShowRecruitersModal(true);
-        } else if (activeTab === 'coe_circulars') {
-            if (item) setCoeCircularsFormData(item); else setCoeCircularsFormData({ id: null, category: 'Circulars & Notifications', academic_term: '', title: '', file_url: '#' });
+                } else if (activeTab === 'coe_circulars') {
+            if (item) { setCoeCircularsFormData(item); setUseCustomCoeTerm(false); setCustomCoeTerm(item.academic_term || ''); }
+            else { setCoeCircularsFormData({ id: null, category: 'Circulars & Notifications', academic_term: '', title: '', file_url: '#' }); setUseCustomCoeTerm(false); setCustomCoeTerm(''); }
             setCoeCircularsFile(null); setShowCoeCircularsModal(true);
         } else if (activeTab === 'coe_timetable') {
-            if (item) setCoeCircularsFormData(item); else setCoeCircularsFormData({ id: null, category: 'Exam Time Table', academic_term: '', title: '', file_url: '#' });
+            if (item) { setCoeCircularsFormData(item); setUseCustomCoeTerm(false); setCustomCoeTerm(item.academic_term || ''); }
+            else { setCoeCircularsFormData({ id: null, category: 'Exam Time Table', academic_term: '', title: '', file_url: '#' }); setUseCustomCoeTerm(false); setCustomCoeTerm(''); }
             setCoeCircularsFile(null); setShowCoeCircularsModal(true);
         } else if (activeTab === 'departments') {
             if (item) setDeptFormData({ ...item, courses: item.courses || [], mission: item.mission || [], highlights: item.highlights || [], curriculum: item.curriculum || [], peo_pso_po: item.peo_pso_po || [], faculty: item.faculty || [], infrastructure: item.infrastructure || [], advisory: item.advisory || [], activities: item.activities || [], achievements: item.achievements || [], placements: item.placements || [], alumni: item.alumni || [] });
@@ -451,12 +455,14 @@ const AdminDashboard = () => {
             const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(payload) }); const data = await res.json(); if (data.success) { fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving recruiter');
         } catch (err) { console.error('Error saving recruiter:', err); alert('Failed to connect to the server.'); }
     };
-    const handleSaveCoeCirculars = async (e) => {
+        const handleSaveCoeCirculars = async (e) => {
         e.preventDefault(); const token = localStorage.getItem('adminToken'); let fileUrl = coeCircularsFormData.file_url;
+        const finalTerm = useCustomCoeTerm ? customCoeTerm.trim() : coeCircularsFormData.academic_term;
+        if (!finalTerm) { alert('Please select or add Academic Term'); return; }
         try {
             if (coeCircularsFile) { const uploadData = new FormData(); uploadData.append('file', coeCircularsFile); const uploadRes = await fetch(`${API_URL}/api/upload`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: uploadData }); const uploadJson = await uploadRes.json(); if (uploadJson.success) fileUrl = uploadJson.data.url; else { alert(uploadJson.message || 'Error uploading file'); return; } }
             const url = isEditing ? `${API_URL}/api/coe-circulars/${coeCircularsFormData.id}` : `${API_URL}/api/coe-circulars`; const method = isEditing ? 'PUT' : 'POST';
-            const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...coeCircularsFormData, file_url: fileUrl }) }); const data = await res.json(); if (data.success) { fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving entry');
+            const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...coeCircularsFormData, academic_term: finalTerm, file_url: fileUrl }) }); const data = await res.json(); if (data.success) { fetchAllData(); handleCloseModal(); } else alert(data.message || 'Error saving entry');
         } catch (err) { console.error('Error saving entry:', err); }
     };
     const updateDeptField = (field, value) => setDeptFormData(prev => ({ ...prev, [field]: value }));
@@ -787,9 +793,25 @@ const AdminDashboard = () => {
                                 <option value="Exam Time Table">Exam Time Table</option>
                             </select>
                         </div>
-                        <div>
+                                                <div>
                             <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Academic Term</label>
-                            <input type="text" placeholder="e.g. Odd Semester 2026-27" className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={coeCircularsFormData.academic_term || ''} onChange={(e) => setCoeCircularsFormData({ ...coeCircularsFormData, academic_term: e.target.value })} />
+                            {!useCustomCoeTerm ? (
+                                <select className="w-full border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={coeCircularsFormData.academic_term || ''} onChange={(e) => {
+                                    if (e.target.value === '__custom__') { setUseCustomCoeTerm(true); setCustomCoeTerm(''); }
+                                    else setCoeCircularsFormData({ ...coeCircularsFormData, academic_term: e.target.value });
+                                }}>
+                                    <option value="">Select Academic Term</option>
+                                    {[...new Set(coeCircularsData.filter(i => i.category === coeCircularsFormData.category && i.academic_term).map(i => i.academic_term))].map(term => (
+                                        <option key={term} value={term}>{term}</option>
+                                    ))}
+                                    <option value="__custom__">+ New Academic Term...</option>
+                                </select>
+                            ) : (
+                                <div className="flex gap-2">
+                                    <input type="text" required placeholder="e.g. Odd Semester 2026-27" className="flex-1 border-2 border-slate-100 rounded-2xl p-3.5 bg-slate-50 font-bold" value={customCoeTerm} onChange={(e) => setCustomCoeTerm(e.target.value)} />
+                                    <button type="button" onClick={() => setUseCustomCoeTerm(false)} className="px-4 rounded-2xl bg-slate-100 font-black text-xs uppercase">List</button>
+                                </div>
+                            )}
                         </div>
                         <div>
                             <label className="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Title *</label>
