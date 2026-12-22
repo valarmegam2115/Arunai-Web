@@ -169,9 +169,9 @@ const PageEnd = () => {
         <div className="border-t border-gray-100 py-3.5 text-center bg-white">
           <div className="flex items-center justify-center gap-3 text-[14px] text-[#061a66] font-bold tracking-wide">
             <span>Designed & Developed by</span>
-            <a href="https://praxire.com" target="_blank" rel="noopener noreferrer" className="inline-block transition-all duration-300 hover:opacity-85 hover:scale-105">
-              <img src="/logos/praxire.png" alt="Praxire Logo" className="h-[28px] object-contain" />
-            </a>
+                      <a href="https://www.arunai.org" target="_blank" rel="noopener noreferrer" className="text-[#061a66] hover:underline">
+            Arunai
+          </a>
           </div>
         </div>
       </div>
