@@ -384,7 +384,7 @@ const Home = ({ showHero = false }) => {
               onMouseEnter={(e) => e.currentTarget.stop()}
               onMouseLeave={(e) => e.currentTarget.start()}
             >
-              Applications are now open for UG and PG programs for the academic year 2026 - 2027 - Apply Now
+              Applications are now open for UG and PG programs for the academic year 2026 - 2027
             </marquee>
           </div>
           <section className="bg-[#ffffff] px-4 sm:px-6 py-12 sm:py-16 text-center text-slate-900">

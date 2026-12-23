@@ -1,16 +1,37 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { API_URL } from '../../../utils/api';
 
+const deptInfo = {
+  'Computer Science & Engineering': { title: 'Department of Computer Science & Engineering', courses: ['B.E., Computer Science & Engineering'] },
+  'Computer Science and Engineering': { title: 'Department of Computer Science & Engineering', courses: ['B.E., Computer Science & Engineering'] },
+  'M.E. Computer Science & Engineering': { title: 'Department of Computer Science & Engineering', courses: ['M.E., Computer Science & Engineering'] },
+  'Electronics and Communication Engineering': { title: 'Department of Electronics and Communication Engineering', courses: ['B.E., Electronics and Communication Engineering'] },
+  'ECE': { title: 'Department of Electronics and Communication Engineering', courses: ['B.E., Electronics and Communication Engineering'] },
+  'Communication Systems': { title: 'Department of Electronics and Communication Engineering', courses: ['M.E., Communication Systems'] },
+  'Electrical and Electronics Engineering': { title: 'Department of Electrical and Electronics Engineering', courses: ['B.E., Electrical and Electronics Engineering'] },
+  'EEE': { title: 'Department of Electrical and Electronics Engineering', courses: ['B.E., Electrical and Electronics Engineering'] },
+  'Power Electronics & Drives': { title: 'Department of Electrical and Electronics Engineering', courses: ['M.E., Power Electronics & Drives'] },
+  'Mechanical Engineering': { title: 'Department of Mechanical Engineering', courses: ['B.E., Mechanical Engineering'] },
+  'Thermal Engineering': { title: 'Department of Mechanical Engineering', courses: ['M.E., Thermal Engineering'] },
+  'Civil Engineering': { title: 'Department of Civil Engineering', courses: ['B.E., Civil Engineering'] },
+  'Structural Engineering': { title: 'Department of Civil Engineering', courses: ['M.E., Structural Engineering'] },
+  'Biotechnology': { title: 'Department of Biotechnology', courses: ['B.Tech., Biotechnology'] },
+  'M.Tech. Biotechnology': { title: 'Department of Biotechnology', courses: ['M.Tech., Biotechnology'] },
+  'Artificial Intelligence and Data Science': { title: 'Department of Artificial Intelligence and Data Science', courses: ['B.Tech., Artificial Intelligence and Data Science'] },
+  'Master of Business Administration': { title: 'Department of Master of Business Administration', courses: ['MBA - Master of Business Administration'] },
+  'MBA': { title: 'Department of Master of Business Administration', courses: ['MBA - Master of Business Administration'] },
+  'Science and Humanities': { title: 'Department of Science and Humanities', courses: ['B.E. / B.Tech. - First Year'] },
+};
+
 const FacultyList = () => {
-  const [faculty, setFaculty] = useState([]);
-  const [departments, setDepartments] = useState([]);
+  const [faculty, setFaculty] = useState([]); 
   const [selectedDept, setSelectedDept] = useState('All');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchFaculty();
-    fetchDepartments();
+    
   }, []);
 
   const fetchFaculty = async () => {
@@ -25,15 +46,7 @@ const FacultyList = () => {
     }
   };
 
-  const fetchDepartments = async () => {
-    try {
-      const res = await fetch(`${API_URL}/api/faculty/departments`);
-      const data = await res.json();
-      if (data.success) setDepartments(data.data);
-    } catch (err) {
-      console.error('Failed to fetch departments:', err);
-    }
-  };
+
 
   const grouped = useMemo(() => {
     const q = search.toLowerCase();
@@ -100,8 +113,8 @@ const FacultyList = () => {
               {/* Department Banner */}
               <div className="bg-gradient-to-r from-[#001a66] to-[#0b2a8a] rounded-t-[20px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-lg shadow-blue-900/20">
                 <div>
-                  <h3 className="text-white text-lg sm:text-xl font-black">Department of {dept}</h3>
-                  <h4 className="text-yellow-300 font-bold text-sm mt-0.5">B.E., {dept}</h4>
+                  <h3 className="text-white text-lg sm:text-xl font-black">{deptInfo[dept]?.title || `Department of ${dept}`}</h3>
+<h4 className="text-yellow-300 font-bold text-sm mt-0.5">{deptInfo[dept]?.courses?.join('  |  ') || dept}</h4>
                 </div>
                 <span className="bg-white/15 text-white text-xs font-black px-4 py-2 rounded-full border border-white/20 whitespace-nowrap">
                   {grouped[dept].length} Faculty
