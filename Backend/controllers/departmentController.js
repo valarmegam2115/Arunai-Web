@@ -20,7 +20,8 @@ exports.getAll = async (req, res) => {
             activities: JSON.parse(row.activities || '[]'),
             achievements: JSON.parse(row.achievements || '[]'),
             placements: JSON.parse(row.placements || '[]'),
-            alumni: JSON.parse(row.alumni || '[]'),
+                        alumni: JSON.parse(row.alumni || '[]'),
+            gallery: JSON.parse(row.gallery || '[]'),
         }));
         res.status(200).json({ success: true, data: parsed });
     } catch (err) {
@@ -51,7 +52,8 @@ exports.getBySlug = async (req, res) => {
             activities: JSON.parse(row.activities || '[]'),
             achievements: JSON.parse(row.achievements || '[]'),
             placements: JSON.parse(row.placements || '[]'),
-            alumni: JSON.parse(row.alumni || '[]'),
+                       alumni: JSON.parse(row.alumni || '[]'),
+            gallery: JSON.parse(row.gallery || '[]'),
         };
         res.status(200).json({ success: true, data: parsed });
     } catch (err) {
@@ -74,9 +76,9 @@ exports.create = async (req, res) => {
         const query = `
             INSERT INTO departments (
                 dept_slug, dept_name, banner_image, courses, introduction, vision, mission, highlights, 
-                curriculum, peo_pso_po, faculty, infrastructure, advisory, activities, achievements, placements, alumni
+                                curriculum, peo_pso_po, faculty, infrastructure, advisory, activities, achievements, placements, alumni, gallery
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
             RETURNING *
         `;
         const { rows } = await db.query(query, [
@@ -96,7 +98,8 @@ exports.create = async (req, res) => {
             JSON.stringify(activities || []),
             JSON.stringify(achievements || []),
             JSON.stringify(placements || []),
-            JSON.stringify(alumni || []),
+                        JSON.stringify(alumni || []),
+            JSON.stringify(gallery || []),
         ]);
         const row = rows[0];
         res.status(201).json({
@@ -114,7 +117,8 @@ exports.create = async (req, res) => {
                 activities: JSON.parse(row.activities || '[]'),
                 achievements: JSON.parse(row.achievements || '[]'),
                 placements: JSON.parse(row.placements || '[]'),
-                alumni: JSON.parse(row.alumni || '[]'),
+                                alumni: JSON.parse(row.alumni || '[]'),
+                gallery: JSON.parse(row.gallery || '[]'),
             }
         });
     } catch (err) {
@@ -131,7 +135,7 @@ exports.update = async (req, res) => {
     const { id } = req.params;
     const { 
         dept_slug, dept_name, banner_image, courses, introduction, vision, mission, highlights, 
-        curriculum, peo_pso_po, faculty, infrastructure, advisory, activities, achievements, placements, alumni 
+                curriculum, peo_pso_po, faculty, infrastructure, advisory, activities, achievements, placements, alumni, gallery  
     } = req.body;
 
     if (!dept_slug || !dept_name) {
@@ -144,9 +148,9 @@ exports.update = async (req, res) => {
             SET dept_slug = $1, dept_name = $2, banner_image = $3, courses = $4, 
                 introduction = $5, vision = $6, mission = $7, highlights = $8, curriculum = $9,
                 peo_pso_po = $10, faculty = $11, infrastructure = $12, advisory = $13,
-                activities = $14, achievements = $15, placements = $16, alumni = $17,
+                                activities = $14, achievements = $15, placements = $16, alumni = $17, gallery = $18,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE id = $18
+            WHERE id = $19
             RETURNING *
         `;
         const { rows } = await db.query(query, [
@@ -166,7 +170,8 @@ exports.update = async (req, res) => {
             JSON.stringify(activities || []),
             JSON.stringify(achievements || []),
             JSON.stringify(placements || []),
-            JSON.stringify(alumni || []),
+                        JSON.stringify(alumni || []),
+            JSON.stringify(gallery || []),
             id,
         ]);
 
@@ -189,7 +194,8 @@ exports.update = async (req, res) => {
                 activities: JSON.parse(row.activities || '[]'),
                 achievements: JSON.parse(row.achievements || '[]'),
                 placements: JSON.parse(row.placements || '[]'),
-                alumni: JSON.parse(row.alumni || '[]'),
+                                alumni: JSON.parse(row.alumni || '[]'),
+                gallery: JSON.parse(row.gallery || '[]'),
             }
         });
     } catch (err) {

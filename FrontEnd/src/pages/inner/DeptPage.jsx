@@ -19,8 +19,15 @@ const DeptPage = ({ slug, subpage }) => {
   const [notableIndex, setNotableIndex] = useState(0)
   const [feedbackIndex, setFeedbackIndex] = useState(0)
 
-  const achievements = dept?.achievements || []
-  const galleryImages = achievements.filter(ach => ach.image_url)
+    const gallery = Array.isArray(dept?.gallery) ? dept.gallery : []
+  const galleryImages = gallery
+    .map(g => ({
+      ...g,
+      image_url: g.image_url || g.url || g.image || '',
+      title: g.title || g.caption || g.name || 'Gallery',
+      description: g.description || '',
+    }))
+    .filter(g => g.image_url)
 
   const alumni = dept?.alumni || []
   const notableAlumni = alumni.filter(al => al.is_notable)

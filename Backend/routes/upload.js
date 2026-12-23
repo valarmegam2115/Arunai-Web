@@ -171,12 +171,7 @@ router.post('/', verifyToken, (req, res) => {
             }
 
             // Preserve the existing public upload URL format
-            const baseUrl = (
-                process.env.BASE_URL ||
-                `${req.protocol}://${req.get('host')}`
-            ).replace(/\/+$/, '');
-
-            const fileUrl = `${baseUrl}/uploads/${encodeURIComponent(req.file.filename)}`;
+                     const fileUrl = `/uploads/${encodeURIComponent(req.file.filename)}`;
 
             return res.status(200).json({
                 success: true,
