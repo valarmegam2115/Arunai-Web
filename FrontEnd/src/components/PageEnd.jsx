@@ -37,12 +37,12 @@ const PageEnd = () => {
             <h3 className="mb-4 border-b-2 border-[#e8b93a] pb-2 text-[17px] font-bold text-white">
               About Us
             </h3>
-            <p className="text-[13.5px] leading-7 text-white/80">
+            <p className="text-[13.5px] leading-7 text-white/80 text-justify">
               Arunai Engineering College (AEC) is committed to equipping students with these essential
               competencies, ensuring they are well-prepared to succeed in their careers and contribute
               meaningfully to society.
             </p>
-            <div className="mt-5 h-[3px] w-12 rounded-full bg-[#e8b93a]" />
+          
           </div>
 
           {/* Column 2 - Quick Links */}
