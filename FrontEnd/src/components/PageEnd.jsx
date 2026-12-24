@@ -162,10 +162,17 @@ const PageEnd = () => {
             <a href="#" className="text-white/70 transition-colors hover:text-[#e8b93a]" aria-label="YouTube">
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" /></svg>
             </a>
+            <a href="https://praxire.com/" className="opacity-70 transition-opacity hover:opacity-100" aria-label="RX" target='_blank'>
+              <img
+                src="/rx-logo.png"
+                alt="RX"
+                className="h-6 w-6 object-contain brightness-0 invert"
+              />
+            </a>
           </div>
         </div>
 
-        {/* Dedicated Developer Line */}
+        {/* Dedicated Developer Line
         <div className="border-t border-gray-100 py-3.5 text-center bg-white">
           <div className="flex items-center justify-center gap-3 text-[14px] text-[#061a66] font-bold tracking-wide">
             <span>Designed & Developed by</span>
@@ -173,7 +180,7 @@ const PageEnd = () => {
             Arunai
           </a>
           </div>
-        </div>
+        </div> */}
       </div>
     </footer>
   )
