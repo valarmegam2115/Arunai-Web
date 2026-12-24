@@ -164,7 +164,7 @@ const PageEnd = () => {
             </a>
             <a href="https://praxire.com/" className="opacity-70 transition-opacity hover:opacity-100" aria-label="RX" target='_blank'>
               <img
-                src="/rx-logo.png"
+                src="/logos/rx-logo.png"
                 alt="RX"
                 className="h-6 w-6 object-contain brightness-0 invert"
               />
