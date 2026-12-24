@@ -279,7 +279,7 @@
         )}
 
         {/* ── Admissions badge ── */}
-        {(isHome || pathname === '/gallery') && !isAdminPage && (
+        {false && (isHome || pathname === '/gallery') && !isAdminPage && (
           <span className="fixed bottom-0 left-0 right-0 z-40 bg-orange-500 px-4 py-3 text-sm font-bold text-white shadow-[0_-4px_10px_rgba(0,0,0,0.1)] text-center sm:bottom-4 sm:left-4 sm:right-auto sm:w-auto sm:rounded-3xl sm:px-6 sm:py-3 sm:text-md">
             Admissions Open 2026 - 2027
           </span>

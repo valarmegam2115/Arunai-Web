@@ -339,7 +339,7 @@ const Home = ({ showHero = false }) => {
     <>
       {showHero && (
         <>
-                    <section className="relative overflow-hidden text-white bg-black" style={{ height: '80vh' }}>
+        <section className="relative overflow-hidden text-white bg-black" style={{ height: '100vh' }}>
             <img
               src={Img}
               alt="Arunai"
@@ -367,26 +367,26 @@ const Home = ({ showHero = false }) => {
                 <h1
                   className="hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-tight tracking-wide text-white mb-4"
                   style={innerStyle}
-                >
+                        >
                   ARUNAI
                 </h1>
               </div>
             </div>
-          </section>          
 
-
-          <div className="bg-[#001a66] py-2 text-white">
-            <marquee
-              behavior="scroll"
-              direction="left"
-              scrollamount="8"
-              className="text-[18px] font-semibold tracking-wide"
-              onMouseEnter={(e) => e.currentTarget.stop()}
-              onMouseLeave={(e) => e.currentTarget.start()}
-            >
-              Applications are now open for UG and PG programs for the academic year 2026 - 2027
-            </marquee>
-          </div>
+            {/* Marquee in front of hero - bottom overlay 
+            <div className="absolute bottom-0 left-0 right-0 z-40 bg-[#001a66]/90 py-2 text-white">
+              <marquee
+                behavior="scroll"
+                direction="left"
+                scrollamount="8"
+                className="text- font-semibold tracking-wide"
+                onMouseEnter={(e) => e.currentTarget.stop()}
+                onMouseLeave={(e) => e.currentTarget.start()}
+              >
+                Applications are now open for UG and PG programs for the academic year 2026 - 2027
+              </marquee>
+            </div>*/}
+          </section>
           <section className="bg-[#ffffff] px-4 sm:px-6 py-12 sm:py-16 text-center text-slate-900">
             <div className="mx-auto max-w-7xl">
               <h2 className="text-[28px] sm:text-[44px] font-extrabold tracking-tight text-[#061a66] opacity-0 leading-tight">
