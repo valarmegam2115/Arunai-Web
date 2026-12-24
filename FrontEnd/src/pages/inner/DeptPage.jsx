@@ -164,7 +164,7 @@ const DeptPage = ({ slug, subpage }) => {
 
     return (
       <InnerPageLayout sidebarTitle={sidebar.title} sidebarLinks={sidebar.links}>
-        <div className="bg-white border border-slate-200 rounded-[32px] p-8 md:p-12 shadow-sm space-y-10">
+        <div className="bg-white border border-slate-200 rounded-[24px] md:rounded-[32px] p-5 sm:p-8 md:p-12 shadow-sm space-y-10">
 
           {/* Centered Heading */}
           <div className="text-center mb-4">
@@ -195,7 +195,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
-                    <p className="text-slate-700 font-semibold text-[15px] leading-relaxed">
+                    <p className="flex-1 text-justify text-slate-700 font-medium text-[15px] leading-7 [hyphens:none] [text-align-last:left]">
                       <span className="font-extrabold text-slate-900">{p.code}: </span>
                       {p.statement}
                     </p>
@@ -225,7 +225,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
-                    <p className="text-slate-700 font-semibold text-[15px] leading-relaxed">
+                    <p className="flex-1 text-justify text-slate-700 font-medium text-[15px] leading-7 [hyphens:none] [text-align-last:left]">
                       <span className="font-extrabold text-slate-900">{p.code}: </span>
                       {p.statement}
                     </p>
@@ -253,7 +253,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
-                    <p className="text-slate-700 font-semibold text-[15px] leading-relaxed">
+                    <p className="flex-1 text-justify text-slate-700 font-medium text-[15px] leading-7 [hyphens:none] [text-align-last:left]">
                       <span className="font-extrabold text-slate-900">{p.code}: </span>
                       {p.statement}
                     </p>
@@ -324,7 +324,7 @@ const DeptPage = ({ slug, subpage }) => {
 
     return (
       <InnerPageLayout sidebarTitle={sidebar.title} sidebarLinks={sidebar.links}>
-        <div className="bg-white border border-slate-200 rounded-[32px] p-8 md:p-12 shadow-sm space-y-10">
+        <div className="bg-white border border-slate-200 rounded-[24px] md:rounded-[32px] p-5 sm:p-8 md:p-12 shadow-sm space-y-10">
 
           {/* Centered Heading */}
           <div className="text-center mb-4">
@@ -358,7 +358,7 @@ const DeptPage = ({ slug, subpage }) => {
                             <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                           </svg>
                         </div>
-                        <p className="text-slate-700 font-semibold text-[15px] leading-relaxed">
+                        <p className="flex-1 text-justify text-slate-700 font-medium text-[15px] leading-7 [hyphens:none] [text-align-last:left]  ">
                           <span className="font-extrabold text-slate-900">{inf.name}: </span>
                           {inf.description}
                         </p>
@@ -385,7 +385,7 @@ const DeptPage = ({ slug, subpage }) => {
                         <div className="p-6 flex-1 flex flex-col justify-between">
                           <div>
                             <h4 className="text-lg font-black text-slate-800 tracking-tight">{inf.name}</h4>
-                            <p className="text-slate-600 font-semibold text-sm leading-relaxed mt-2">{inf.description}</p>
+                            <p className="text-justify text-slate-600 font-medium text-sm leading-6 [hyphens:none] [text-align-last:left] mt-2">{inf.description}</p>
                           </div>
                         </div>
                       </div>
