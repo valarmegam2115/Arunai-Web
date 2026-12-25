@@ -73,12 +73,15 @@ const mainNavConfig = [
       },
     ],
   },
-  {
+    {
     label: 'ADMISSION',
     dropdown: [
       { label: 'UG Admission', path: '/admission/ug' },
       { label: 'PG Admission', path: '/admission/pg' },
-      { label: 'Lateral Entry', path: '/admission/lateral' },
+      { label: 'UG Lateral Entry', path: '/admission/lateral-entry' },
+      { label: 'UG Transfer', path: '/admission/transfer' },
+      { label: 'Brochure', path: '/admission/brochure' },
+      { label: 'Prospectus', path: '/admission/prospectus' },
     ],
   },
   { label: 'FACILITIES', path: '/facilities' },

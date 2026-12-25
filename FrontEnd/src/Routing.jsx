@@ -3,6 +3,9 @@
   import PageEnd from './components/PageEnd'
   import { usePathname } from './utils/router'
 
+
+  // Admission
+  import AdmissionEnquiry from "./pages/inner/admission/AdmissionEnquiry";
   // Pages
   import Home from './pages/Home'
   import NISP from './pages/NISP'
@@ -123,6 +126,15 @@
     { path: '/facilities/sports',             component: <FacilitiesPage facility="sports" /> },
     { path: '/facilities/auditorium',         component: <FacilitiesPage facility="auditorium" /> },
 
+
+    // Admission Section
+        // Admission section
+    { path: '/admission/ug',                  component: <AdmissionEnquiry type="ug" /> },
+    { path: '/admission/pg',                  component: <AdmissionEnquiry type="pg" /> },
+    { path: '/admission/lateral-entry',       component: <AdmissionEnquiry type="lateral" /> },
+    { path: '/admission/transfer',            component: <AdmissionEnquiry type="transfer" /> },
+    { path: '/admission/brochure',            component: <AdmissionEnquiry type="brochure" /> },
+    { path: '/admission/prospectus',          component: <AdmissionEnquiry type="prospectus" /> },
 
 
     // COE Section
