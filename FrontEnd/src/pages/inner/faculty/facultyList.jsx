@@ -23,6 +23,32 @@ const deptInfo = {
   'Science and Humanities': { title: 'Department of Science and Humanities', courses: ['B.E. / B.Tech. - First Year'] },
 };
 
+
+const deptOrder = [
+  'Mechanical Engineering',
+  'Thermal Engineering',
+  'Civil Engineering',
+  'Computer Science & Engineering',  
+  'M.E Computer Science & Engineering',
+  'Artificial Intelligence & Machine Learning',
+  'Cyber Security',
+  'Electrical and Electronics Engineering',
+  'Power Electronics & Drives',
+  'Electronics and Communication Engineering',
+  'Agricultural Engineering',
+  'Artificial Intelligence and Data Science',
+  'Biotechnology',
+  'M.Tech. Biotechnology',
+  'Chemical Engineering',
+  'Information Technology',
+  'Master of Business Administration',
+ 
+  'Science and Humanities',
+];
+
+
+
+
 const FacultyList = () => {
   const [faculty, setFaculty] = useState([]); 
   const [selectedDept, setSelectedDept] = useState('All');
@@ -71,7 +97,17 @@ const FacultyList = () => {
     return groups;
   }, [faculty, selectedDept, search]);
 
-  const deptNames = Object.keys(grouped).sort();
+    const deptNames = Object.keys(grouped).sort((a, b) => {
+    const indexA = deptOrder.indexOf(a);
+    const indexB = deptOrder.indexOf(b);
+
+    // Departments not in deptOrder will come last, in A-Z order
+    if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+    if (indexA === -1) return 1;
+    if (indexB === -1) return -1;
+
+    return indexA - indexB;
+  });
   const totalCount = faculty.length;
 
   if (loading) {
