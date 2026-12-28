@@ -29,8 +29,8 @@ const Principal = () => (
           <div className="relative w-full bg-[#ffffff] rounded-[25px] py-6 px-5 sm:py-8 sm:px-10 overflow-hidden">  
             <div className="absolute left-0 top-0 h-full w-1.5 bg-[#dc2626] rounded-l-[25px]" />
 
-            <p className="pl-4 sm:pl-8 text-[15px] sm:text-[16px] leading-relaxed sm:leading-[2.2] text-gray-700 text-left sm:text-justify tracking-wide font-medium">
-              Dr. C. Elanchezhian has been appointed as the Principal of Arunai Engineering College, Tiruvannamalai. With illustrious teaching career spanning over three decades, he boasts an impressive academic profile.
+            <p className="pl-4 sm:pl-8 text- sm:text- leading-relaxed sm:leading-[2.2] text-gray-700 text-justify [hyphens:none] [text-align-last:left] tracking-wide font-medium">
+              <strong>Dr. C. Elanchezhian</strong> has been appointed as the Principal of Arunai Engineering College, Tiruvannamalai. With illustrious teaching career spanning over three decades, he boasts an impressive academic profile.
               <br className="my-2"/>
               He has a teaching experience more than 30 years in various Engineering colleges in India. He is distinguished member of the international association of engineers and the Indian society of technical education.
             </p>

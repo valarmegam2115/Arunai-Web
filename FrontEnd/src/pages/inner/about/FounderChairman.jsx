@@ -29,7 +29,7 @@ const FounderChairman = () => (
           <div className="relative w-full bg-[#ffffff] rounded-[25px] py-6 px-5 sm:py-8 sm:px-10 overflow-hidden">  
             <div className="absolute left-0 top-0 h-full w-1.5 bg-[#dc2626] rounded-l-[25px]" />
 
-            <p className="pl-4 sm:pl-8 text-[15px] sm:text-[16px] leading-relaxed sm:leading-[2.2] text-gray-700 text-left sm:text-justify tracking-wide font-medium">
+            <p className="pl-4 sm:pl-8 leading-relaxed sm:leading-[2.2] text-gray-700 text-justify [hyphens:none] [text-align-last:left] tracking-wide font-medium">
               It gives me immense pleasure to present Arunai Engineering College for the
               society. The purpose of establishing Arunai Engineering College is to train
               students in the field of Engineering and Technology within a human
