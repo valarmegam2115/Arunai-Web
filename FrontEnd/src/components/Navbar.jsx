@@ -115,7 +115,7 @@ const mainNavConfig = [
 
 
   { label: 'COE', path: '/coe/aboutCOE' },
- { label: 'FACULTY', path: '/faculty/facultyList' },
+// { label: 'FACULTY', path: '/faculty/facultyList' },
 
 ]
 

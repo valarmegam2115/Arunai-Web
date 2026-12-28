@@ -178,10 +178,10 @@
       path: `/academics/dept/${slug}/peo-pso-po`,
       component: <DeptPage slug={slug} subpage="peo-pso-po" />,
     })),
-    // ...deptSlugs.map(slug => ({
-    //   path: `/academics/dept/${slug}/faculty`,
-    //   component: <DeptPage slug={slug} subpage="faculty" />,
-    // })),
+    ...deptSlugs.map(slug => ({
+       path: `/academics/dept/${slug}/faculty`,
+       component: <DeptPage slug={slug} subpage="faculty" />,
+    })),
     ...deptSlugs.map(slug => ({
       path: `/academics/dept/${slug}/facilities`,
       component: <DeptPage slug={slug} subpage="infrastructure" />,

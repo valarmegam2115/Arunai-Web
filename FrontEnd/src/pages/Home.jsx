@@ -9,7 +9,7 @@ import 'swiper/css/pagination'
 
 
 const Img = '/hero-image.png'
-const HeroVideo = '/videos/hero-video.mp4'
+const HeroVideo = '/videos/hero-video1.mp4'
 const Coursepg = '/course/course-pg.png'
 const Courseug = '/course/course-ug.png'
 const CourseResearch = '/course/course-research.png'
