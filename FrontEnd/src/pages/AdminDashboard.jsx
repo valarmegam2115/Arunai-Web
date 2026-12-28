@@ -85,6 +85,7 @@ const AdminDashboard = () => {
     const [showDeptModal, setShowDeptModal] = useState(false);
    const [deptFormData, setDeptFormData] = useState({ id: null, dept_slug: '', dept_name: '', banner_image: '', courses: [], introduction: '', vision: '', mission: [], highlights: [], curriculum: [], peo_pso_po: [], faculty: [], infrastructure: [], advisory: [], activities: [], achievements: [], placements: [], alumni: [], gallery: [] });
 const [infraImageFile, setInfraImageFile] = useState(null);
+const [facultyImageFile, setFacultyImageFile] = useState(null);
 const [deptGalleryFiles, setDeptGalleryFiles] = useState([]);
 const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
     const [deptBannerFile, setDeptBannerFile] = useState(null);
@@ -877,6 +878,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
   { id: 'highlights', label: 'Highlights' },
   { id: 'curriculum', label: 'Curriculum & Syllabus' },
   { id: 'peo_pso_po', label: "PEO's, PSO's & PO's" },
+  { id: 'faculty', label: 'Faculty' },
   { id: 'infrastructure', label: 'Facilities' },
   { id: 'activities', label: 'Events' },
   { id: 'gallery', label: 'Gallery' },
@@ -905,6 +907,27 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 <button type="button" onClick={()=>addToDeptArray('peo_pso_po',newPeo,()=>setNewPeo({type:'PEO',code:'',statement:''}))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
 {(deptFormData.peo_pso_po||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.type} {c.code}: {c.statement}</span><button type="button" onClick={()=>removeFromDeptArray('peo_pso_po',i)} className="text-red-600">Delete</button></div>))}
 </div>}
+
+
+{deptModalTab==='faculty' && <div>
+<div className="flex gap-2 flex-wrap">
+<input placeholder="Faculty name *" className="flex-1 min-w- border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.name} onChange={e=>setNewFaculty({...newFaculty,name:e.target.value})} />
+<input placeholder="Designation" className="flex-1 min-w- border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.designation} onChange={e=>setNewFaculty({...newFaculty,designation:e.target.value})} />
+<input placeholder="Qualification" className="flex-1 min-w- border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.qualification} onChange={e=>setNewFaculty({...newFaculty,qualification:e.target.value})} />
+<input placeholder="Specialization" className="flex-1 min-w- border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newFaculty.specialization} onChange={e=>setNewFaculty({...newFaculty,specialization:e.target.value})} />
+<input type="file" accept="image/*" className="flex-1 min-w- border-2 border-dashed rounded-2xl p-3 bg-slate-50" onChange={e=>setFacultyImageFile(e.target.files[0])} />
+<button type="button" onClick={async()=>{
+  if(!newFaculty.name.trim()){alert('Enter faculty name');return;}
+  let img=newFaculty.image_url;
+  if(facultyImageFile){ await handleUploadDeptFile(facultyImageFile,url=>{img=url;}); }
+  addToDeptArray('faculty',{...newFaculty,image_url:img},()=>{setNewFaculty({name:'',designation:'',qualification:'',specialization:'',image_url:'/default-avatar.png'});setFacultyImageFile(null);});
+}} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button>
+</div>
+<p className="text-xs font-bold text-slate-400 mt-2">Add click pannitu, keezha Save Department click pannanum. Appo dhaan website la varum.</p>
+{(deptFormData.faculty||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{(c.image_url||c.photo) && <img src={c.image_url||c.photo} alt="" className="w-14 h-14 object-cover rounded-xl mr-3" />}<span className="flex-1">{c.name} {c.designation?'- '+c.designation:''} {c.qualification?'• '+c.qualification:''} {c.specialization?'• '+c.specialization:''}</span><button type="button" onClick={()=>removeFromDeptArray('faculty',i)} className="text-red-600">Delete</button></div>))}
+</div>}
+
+
 
 {deptModalTab==='infrastructure' && <div>
 <div className="flex gap-2 flex-wrap">
