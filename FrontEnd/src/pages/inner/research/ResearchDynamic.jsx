@@ -55,6 +55,7 @@ const ResearchDynamic = () => {
   const [menus, setMenus] = useState([]);
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showMenu, setShowMenu] = useState(false);
 
   useEffect(() => {
     fetch(`${API_URL}/api/research/pages`)
@@ -70,7 +71,8 @@ const ResearchDynamic = () => {
       .catch(() => setLoading(false));
   }, [currentSlug]);
 
-  const goTo = (slug) => {
+    const goTo = (slug) => {
+    setShowMenu(false);
     const path = SLUG_TO_PATH[slug] || '/research';
     window.history.pushState({}, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -86,8 +88,8 @@ const ResearchDynamic = () => {
     'research-advisory-committee': ['S.No', 'Faculty Name', 'Designation/Department', 'Position'],
     'research-centres': ['S.No', 'Department', 'Code', 'Affiliating Body'],
     'recognized-supervisor-list': ['S.No', 'Ref.No', 'Name', 'Department', 'Research Area', 'Email'],
-    'funded-projects': ['S.No', 'Title of the Research Project', 'Project Duration', 'Amount (Rs.)', 'Funding Agency', 'Principal Investigator'],
-    'patent': ['S.No', 'Patent Application No.', 'Status of Patent (Published / Granted)', 'Inventor/s Name', 'Title of the Patent', 'Year'],
+    'funded-projects': ['S.No', 'Title of the Research Project', 'Duration', 'Amount (Rs.)', 'Funding Agency', 'Principal Investigator'],
+    'patent': ['S.No', 'Application No.', 'Status', 'Inventor/s Name', 'Title of the Patent', 'Year'],
   };
 
   const TABLE_COLUMNS = {
@@ -127,19 +129,27 @@ const ResearchDynamic = () => {
     const headers = TABLE_HEADERS[currentSlug] || ['S.No', 'Details'];
     const colsDef = TABLE_COLUMNS[currentSlug] || [{ key: 'title' }];
     return (
-      <div style={{ overflowX: 'auto', marginTop: 10 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, background: '#fff' }}>
-          <thead><tr>{headers.map((h, i) => (
-            <th key={i} style={{ border: '1px solid #e6e6e6', padding: '12px 14px', textAlign: 'left', fontWeight: 700, fontSize: 15 }}>{h}</th>
-          ))}</tr></thead>
+      <div style={{ overflowX: 'auto', marginTop: 10, borderRadius: 14, border: '1px solid #dbe3f0', boxShadow: '0 4px 18px rgba(0,26,102,0.08)', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, background: '#fff', minWidth: 640 }}>
+          <thead>
+            <tr>
+              {headers.map((h, i) => (
+                <th key={i} style={{ background: 'linear-gradient(135deg,#001a66,#0b2a8a)', color: '#fff', border: '1px solid #0b2a8a', padding: '14px 14px', textAlign: i === 0 ? 'center' : 'left', fontWeight: 800, fontSize: 13, letterSpacing: 0.4, textTransform: 'uppercase', lineHeight: 1.4, whiteSpace: 'nowrap' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {page.items.map((it, idx) => (
-              <tr key={it.id}>
-                <td style={{ border: '1px solid #e6e6e6', padding: '12px 14px', verticalAlign: 'top' }}>{idx + 1}</td>
+              <tr key={it.id} style={{ background: idx % 2 === 0 ? '#ffffff' : '#f0f5ff' }}>
+                <td style={{ border: '1px solid #dbe3f0', padding: '12px 14px', verticalAlign: 'top', textAlign: 'center', fontWeight: 800, color: '#001a66', width: 56 }}>{idx + 1}</td>
                 {colsDef.map((col, ci) => (
-                  <td key={ci} style={{ border: '1px solid #e6e6e6', padding: '12px 14px', verticalAlign: 'top', color: col.red ? '#D81B60' : '#222' }}>
+                  <td key={ci} style={{ border: '1px solid #dbe3f0', padding: '12px 14px', verticalAlign: 'top', lineHeight: 1.65, fontWeight: ci === 0 ? 700 : 500, color: col.red ? '#c21807' : '#222' }}>
                     {it[col.key] || ''}
-                    {ci === colsDef.length - 1 && it.file_url && <div style={{ marginTop: 6 }}><a href={it.file_url.startsWith('http') ? it.file_url : `${API_URL}${it.file_url}`} target="_blank" rel="noreferrer">View PDF</a></div>}
+                    {ci === colsDef.length - 1 && it.file_url && (
+                      <div style={{ marginTop: 8 }}>
+                        <a href={it.file_url.startsWith('http') ? it.file_url : `${API_URL}${it.file_url}`} target="_blank" rel="noreferrer" style={{ display: 'inline-block', background: '#001a66', color: '#fff', padding: '5px 12px', borderRadius: 999, fontSize: 11, fontWeight: 800, textDecoration: 'none', letterSpacing: 0.5 }}>VIEW PDF</a>
+                      </div>
+                    )}
                   </td>
                 ))}
               </tr>
@@ -149,6 +159,7 @@ const ResearchDynamic = () => {
       </div>
     );
   };
+
 
   const renderList = () => (
     <div style={{ marginTop: 10 }}>
@@ -163,31 +174,60 @@ const ResearchDynamic = () => {
     </div>
   );
 
-  return (
-    <div style={{ display: 'flex', gap: 32, maxWidth: 1150, margin: '0 auto', padding: 20, alignItems: 'flex-start', background: '#fff' }}>
-      <div style={{ width: 280, flexShrink: 0, background: '#0A2A7A', borderRadius: 8, overflow: 'hidden', boxShadow: '0 2px 10px rgba(0,0,0,0.1)' }}>
-        <div style={{ background: '#F5B301', padding: '14px 16px', textAlign: 'center', fontWeight: 900, fontSize: 18, letterSpacing: 0.5, color: '#000' }}>RESEARCH</div>
-        {menus.map(m => {
-          const active = m.slug === currentSlug;
-          return (
-            <div key={m.slug} onClick={() => goTo(m.slug)}
-              style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', cursor: 'pointer', color: '#fff', background: active ? 'rgba(255,255,255,0.18)' : 'transparent', borderBottom: '1px solid rgba(255,255,255,0.12)', borderLeft: active ? '4px solid #F5B301' : '4px solid transparent', fontWeight: active ? 700 : 400 }}>
-              <span style={{ fontSize: 16, color: '#F5B301' }}>{MENU_ICONS[m.slug] || '📄'}</span>
-              <span style={{ lineHeight: 1.4 }}>{MENU_TITLES[m.slug] || m.title}</span>
-            </div>
-          );
-        })}
+    return (
+    <>
+      <style>{`
+        .research-layout{display:flex;gap:32px;max-width:1150px;margin:0 auto;padding:20px;align-items:flex-start;background:#fff;box-sizing:border-box}
+        .research-sidebar{width:280px;flex-shrink:0;background:#0A2A7A;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+        .research-content{flex:1;min-width:0;background:#fff;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.06);padding:24px 32px;box-sizing:border-box}
+        .research-table-wrap{overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
+        .research-menu-arrow{display:none}
+        @media (max-width:900px){
+          .research-sidebar{border-radius:14px}
+          .research-menu-header{cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+          .research-menu-arrow{display:block;font-size:14px}
+          .research-menu-items{display:none}
+          .research-menu-items.open{display:block}
+          .research-layout{flex-direction:column;gap:16px;padding:12px;width:100%}
+          .research-sidebar{width:100%}
+          .research-content{width:100%;padding:18px 14px}
+          .research-content h1{font-size:19px !important;line-height:1.35}
+          .research-content p{font-size:14px !important;line-height:1.85 !important}
+          .research-table-wrap table{min-width:640px}
+        }
+      `}</style>
+
+      <div className="research-layout">
+        <div className="research-sidebar">
+                    <div className="research-menu-header" onClick={() => setShowMenu(!showMenu)} style={{ background: '#F5B301', padding: '14px 16px', textAlign: 'center', fontWeight: 900, fontSize: 18, letterSpacing: 0.5, color: '#000' }}>
+            <span>RESEARCH</span>
+            <span className="research-menu-arrow">{showMenu ? '▲' : '▼'}</span>
+          </div>
+          <div className={`research-menu-items ${showMenu ? 'open' : ''}`}>
+          {menus.map(m => {
+            const active = m.slug === currentSlug;
+            return (
+              <div key={m.slug} onClick={() => goTo(m.slug)}
+                style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '14px 16px', cursor: 'pointer', color: '#fff', background: active ? 'rgba(255,255,255,0.18)' : 'transparent', borderBottom: '1px solid rgba(255,255,255,0.12)', borderLeft: active ? '4px solid #F5B301' : '4px solid transparent', fontWeight: active ? 700 : 400 }}>
+                <span style={{ fontSize: 16, color: '#F5B301' }}>{MENU_ICONS[m.slug] || '📄'}</span>
+                <span style={{ lineHeight: 1.4 }}>{MENU_TITLES[m.slug] || m.title}</span>
+              </div>
+                        );
+          })}
+          </div>
+        </div>
+
+        <div className="research-content">
+          <h1 style={{ textAlign: 'center', margin: 0, fontSize: 22, fontWeight: 800 }}>{currentSlug === 'research-centres' ? 'Recognized Research Centres' : page.title}</h1>
+          <div style={{ width: 80, height: 4, margin: '10px auto 22px auto', background: 'linear-gradient(to right, #0A2A7A 50%, #E53935 50%)', borderRadius: 2 }}></div>
+          {renderIntro()}
+          {page.items.length === 0 && !page.intro && <p style={{ textAlign: 'center' }}>No records yet. Add from Admin.</p>}
+          {isTablePage && page.items.length > 0 && <div className="research-table-wrap">{renderTable()}</div>}
+          {isListPage && page.items.length > 0 && renderList()}
+          {!isTablePage && !isListPage && page.items.length > 0 && renderList()}
+        </div>
       </div>
-      <div style={{ flex: 1, background: '#fff', borderRadius: 12, boxShadow: '0 2px 16px rgba(0,0,0,0.06)', padding: '24px 32px' }}>
-       <h1 style={{ textAlign: 'center', margin: 0, fontSize: 22, fontWeight: 800 }}>{currentSlug === 'research-centres' ? 'Recognized Research Centres' : page.title}</h1>
-        <div style={{ width: 80, height: 4, margin: '10px auto 22px auto', background: 'linear-gradient(to right, #0A2A7A 50%, #E53935 50%)', borderRadius: 2 }}></div>
-        {renderIntro()}
-        {page.items.length === 0 && !page.intro && <p style={{ textAlign: 'center' }}>No records yet. Add from Admin.</p>}
-        {isTablePage && page.items.length > 0 && renderTable()}
-        {isListPage && page.items.length > 0 && renderList()}
-        {!isTablePage && !isListPage && page.items.length > 0 && renderList()}
-      </div>
-    </div>
+    </>
   );
 };
 
