@@ -279,11 +279,11 @@ const DeptPage = ({ slug, subpage }) => {
           <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
             {faculty.map((f, i) => (
               <div key={i} className="bg-white border border-slate-200 rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
-                <div className="h-48 bg-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100 relative group">
+                <div className="h-80 bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100 relative group">
                   <img
                     src={f.image_url && f.image_url !== '/default-avatar.png' ? (f.image_url.startsWith('/') ? `${API_URL}${f.image_url}` : f.image_url) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'}
                     alt={f.name}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+                    className="w-full h-full object-contain object-top transition-all duration-300"
                     onError={(e) => {
                       e.target.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop';
                     }}
