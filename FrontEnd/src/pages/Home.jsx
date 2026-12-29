@@ -156,37 +156,37 @@ const Home = ({ showHero = false }) => {
   const collegeStats = [
     {
       id: 'established',
-      image: Courseug,
+      image: '/stats/established.jpg',
       number: '1993',
       text: 'Established in the premier co-educational institution'
     },
     {
       id: 'campus',
-      image: Coursepg,
+      image: '/stats/green-campus.jpg',
       number: '25000+',
       text: 'Square Meter of Green Campus Area'
     },
     {
       id: 'students',
-      image: CourseResearch,
+      image: '/stats/students.jpg',
       number: '20000+',
       text: 'Students enrolled across UG, PG and doctoral programs'
     },
     {
       id: 'departments',
-      image: Courseug,
+      image: '/stats/departments.jpg',
       number: '13+',
       text: 'Academic Departments offering diverse programs'
     },
     {
       id: 'publications',
-      image: Coursepg,
+      image: '/stats/publications.jpg',
       number: '500+',
       text: 'Publications in reputed journals and conferences'
     },
     {
       id: 'alumni',
-      image: CourseResearch,
+      image: '/stats/alumni.jpg',
       number: '15000+',
       text: 'Successful Alumni across various sectors'
     }
