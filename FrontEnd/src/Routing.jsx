@@ -114,7 +114,7 @@
     { path: '/research/publication',          component: <ResearchDynamic /> },
     { path: '/research/patent',               component: <ResearchDynamic /> },
     { path: '/research/mou',                  component: <ResearchDynamic /> },
-    { path: '/research/book-chapter',                  component: <ResearchDynamic /> },
+   // { path: '/research/book-chapter',                  component: <ResearchDynamic /> },
     
     // Facilities section
     { path: '/facilities',                    component: <FacilitiesPage facility="library" /> },

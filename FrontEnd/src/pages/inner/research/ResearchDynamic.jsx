@@ -11,7 +11,7 @@ const PATH_TO_SLUG = {
   '/research/publication': 'publication',
   '/research/patent': 'patent',
   '/research/mou': 'memorandum-of-understanding',
-  '/research/book-chapter': 'book-book-chapter',
+//  '/research/book-chapter': 'book-book-chapter',
 };
 
 const SLUG_TO_PATH = {
@@ -23,7 +23,7 @@ const SLUG_TO_PATH = {
   'publication': '/research/publication',
   'patent': '/research/patent',
   'memorandum-of-understanding': '/research/mou',
-  'book-book-chapter': '/research/book-chapter',
+ // 'book-book-chapter': '/research/book-chapter',
 };
 const MENU_ICONS = {
   'about-research': 'ℹ',
@@ -34,7 +34,7 @@ const MENU_ICONS = {
   'publication': '📖',
   'patent': '💡',
   'memorandum-of-understanding': '🤝',
-  'book-book-chapter': '📘',
+ // 'book-book-chapter': '📘',
 };
 
 const MENU_TITLES = {
@@ -46,7 +46,7 @@ const MENU_TITLES = {
   'publication': 'Publication',
   'patent': 'Patent',
   'memorandum-of-understanding': 'Memorandum of Understanding',
-  'book-book-chapter': 'BOOK/BOOK CHAPTER',
+//  'book-book-chapter': 'BOOK/BOOK CHAPTER',
 };
 
 const ResearchDynamic = () => {
@@ -204,7 +204,7 @@ const ResearchDynamic = () => {
             <span className="research-menu-arrow">{showMenu ? '▲' : '▼'}</span>
           </div>
           <div className={`research-menu-items ${showMenu ? 'open' : ''}`}>
-          {menus.map(m => {
+                    {menus.filter(m => m.slug !== 'book-book-chapter').map(m => {
             const active = m.slug === currentSlug;
             return (
               <div key={m.slug} onClick={() => goTo(m.slug)}
