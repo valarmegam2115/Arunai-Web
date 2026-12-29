@@ -96,6 +96,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
     const [newCurriculumFile, setNewCurriculumFile] = useState(null);
     const [isUploadingCurriculum, setIsUploadingCurriculum] = useState(false);
     const [deptModalTab, setDeptModalTab] = useState('curriculum');
+        const [deptEdit, setDeptEdit] = useState(null);
     const [newPeo, setNewPeo] = useState({ type: 'PEO', code: '', statement: '' });
     const [newFaculty, setNewFaculty] = useState({ name: '', designation: '', qualification: '', specialization: '', image_url: '/default-avatar.png' });
     const [newInfra, setNewInfra] = useState({ name: '', description: '', image_url: '' });
@@ -246,7 +247,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
             setDeptBannerFile(null); setNewCourse(''); setNewMission(''); setNewHighlight({ label: '', value: '' }); setNewCurriculum({ name: '', file_url: '#' }); setNewCurriculumFile(null); setIsUploadingCurriculum(false); setNewPeo({ type: 'PEO', code: '', statement: '' }); setNewFaculty({ name: '', designation: '', qualification: '', specialization: '', image_url: '/default-avatar.png' }); setNewInfra({ name: '', description: '', image_url: '' }); setNewActivity({ title: '', date: '', description: '', image_url: '' }); setActivityImageFile(null); setNewAchievement({ title: '', description: '', image_url: '' }); setAchievementImageFile(null); setNewPlacement({ academic_year: '', students_placed: '', average_salary: '', image_or_file: '' }); setNewAlumni({ name: '', batch: '', designation: '', company: '', feedback: '' });
             setNewAdvisory({ name: '', role: '', designation: '', company: '' });
             setInfraImageFile(null); setDeptGalleryFiles([]);
-            setDeptModalTab('highlights'); setShowDeptModal(true);
+            setDeptEdit(null); setDeptModalTab('highlights'); setShowDeptModal(true);
         } else {
             if (item) setNewsFormData(item); else setNewsFormData({ id: null, category: activeTab, day: '', month: '', year: new Date().getFullYear().toString(), text: '' });
             setShowNewsModal(true);
@@ -471,11 +472,18 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
         } catch (err) { console.error('Error saving entry:', err); }
     };
     const updateDeptField = (field, value) => setDeptFormData(prev => ({ ...prev, [field]: value }));
-    const addToDeptArray = (field, item, reset) => {
+        const addToDeptArray = (field, item, reset) => {
         if (!item || (typeof item === 'string' && !item.trim())) return;
-        setDeptFormData(prev => ({ ...prev, [field]: [...(prev[field] || []), item] }));
+        setDeptFormData(prev => {
+            const arr = [...(prev[field] || [])];
+            if (deptEdit && deptEdit.field === field) arr[deptEdit.index] = item;
+            else arr.push(item);
+            return { ...prev, [field]: arr };
+        });
+        setDeptEdit(null);
         if (reset) reset();
     };
+    const startDeptEdit = (field, index, item, setter) => { setDeptEdit({ field, index }); setter(item); };
     const removeFromDeptArray = (field, index) => {
         setDeptFormData(prev => ({ ...prev, [field]: prev[field].filter((_, i) => i !== index) }));
     };
@@ -858,7 +866,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 <div><label className="block text-xs font-black uppercase mb-2">Courses</label>
 <div className="flex gap-2"><input className="flex-1 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newCourse} onChange={e=>setNewCourse(e.target.value)} placeholder="B.E., Computer Science & Engineering" />
 <button type="button" onClick={()=>addToDeptArray('courses',newCourse,()=>setNewCourse(''))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
-{(deptFormData.courses||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c}</span><button type="button" onClick={()=>removeFromDeptArray('courses',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.courses||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('courses',i,c,setNewCourse)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('courses',i)} className="text-red-600">Delete</button></span> </div>))}
 </div>
 
 <div><label className="block text-xs font-black uppercase mb-2">Introduction</label>
@@ -870,7 +878,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 <div><label className="block text-xs font-black uppercase mb-2">Mission</label>
 <div className="flex gap-2"><input className="flex-1 border-2 border-slate-100 rounded-2xl p-3 bg-slate-50 font-bold" value={newMission} onChange={e=>setNewMission(e.target.value)} />
 <button type="button" onClick={()=>addToDeptArray('mission',newMission,()=>setNewMission(''))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
-{(deptFormData.mission||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c}</span><button type="button" onClick={()=>removeFromDeptArray('mission',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.mission||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('mission',i,c,setNewMission)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('mission',i)} className="text-red-600">Delete</button></span></div>))}
 </div>
 
 <div className="flex gap-2 flex-wrap">
@@ -883,21 +891,21 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
   { id: 'activities', label: 'Events' },
   { id: 'gallery', label: 'Gallery' },
 ].map(t=>(
-<button key={t.id} type="button" onClick={()=>setDeptModalTab(t.id)} className={`px-4 py-2 rounded-xl font-black text-xs uppercase ${deptModalTab===t.id?'bg-[#001a66] text-white':'bg-slate-100'}`}>{t.label}</button>))}
+<button key={t.id} type="button" onClick={()=>{setDeptEdit(null);setDeptModalTab(t.id);}} className={`px-4 py-2 rounded-xl font-black text-xs uppercase ${deptModalTab===t.id?'bg-[#001a66] text-white':'bg-slate-100'}`}>{t.label}</button>))}
 </div>
 
 {deptModalTab==='curriculum' && <div>
 <div className="flex gap-2"><input placeholder="Curriculum name" className="flex-1 border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newCurriculum.name} onChange={e=>setNewCurriculum({...newCurriculum,name:e.target.value})} />
 <input type="file" className="flex-1 border-2 border-dashed rounded-2xl p-3 bg-slate-50" onChange={async e=>{const f=e.target.files[0]; if(f) await handleUploadDeptFile(f,url=>setNewCurriculum(prev=>({...prev,file_url:url})));}} />
 <button type="button" onClick={()=>addToDeptArray('curriculum',newCurriculum,()=>setNewCurriculum({name:'',file_url:'#'}))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
-{(deptFormData.curriculum||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.name} - {c.file_url}</span><button type="button" onClick={()=>removeFromDeptArray('curriculum',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.curriculum||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.name} - {c.file_url}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('curriculum',i,c,setNewCurriculum)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('curriculum',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 {deptModalTab==='highlights' && <div>
 <div className="flex gap-2"><input placeholder="Label" className="flex-1 border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newHighlight.label} onChange={e=>setNewHighlight({...newHighlight,label:e.target.value})} />
 <input placeholder="Value" className="flex-1 border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newHighlight.value} onChange={e=>setNewHighlight({...newHighlight,value:e.target.value})} />
 <button type="button" onClick={()=>addToDeptArray('highlights',newHighlight,()=>setNewHighlight({label:'',value:''}))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
-{(deptFormData.highlights||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.label}: {c.value}</span><button type="button" onClick={()=>removeFromDeptArray('highlights',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.highlights||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.label}: {c.value}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('highlights',i,c,setNewHighlight)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('highlights',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 {deptModalTab==='peo_pso_po' && <div>
@@ -905,7 +913,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 <input placeholder="Code" className="w-28 border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newPeo.code} onChange={e=>setNewPeo({...newPeo,code:e.target.value})} />
 <input placeholder="Statement" className="flex-1 border-2 rounded-2xl p-3 bg-slate-50 font-bold" value={newPeo.statement} onChange={e=>setNewPeo({...newPeo,statement:e.target.value})} />
 <button type="button" onClick={()=>addToDeptArray('peo_pso_po',newPeo,()=>setNewPeo({type:'PEO',code:'',statement:''}))} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button></div>
-{(deptFormData.peo_pso_po||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.type} {c.code}: {c.statement}</span><button type="button" onClick={()=>removeFromDeptArray('peo_pso_po',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.peo_pso_po||[]).map((c,i)=>(<div key={i} className="flex justify-between bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm"><span>{c.type} {c.code}: {c.statement}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('peo_pso_po',i,c,setNewPeo)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('peo_pso_po',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 
@@ -924,7 +932,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 }} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button>
 </div>
 <p className="text-xs font-bold text-slate-400 mt-2">Add click pannitu, keezha Save Department click pannanum. Appo dhaan website la varum.</p>
-{(deptFormData.faculty||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{(c.image_url||c.photo) && <img src={c.image_url||c.photo} alt="" className="w-14 h-14 object-cover rounded-xl mr-3" />}<span className="flex-1">{c.name} {c.designation?'- '+c.designation:''} {c.qualification?'• '+c.qualification:''} {c.specialization?'• '+c.specialization:''}</span><button type="button" onClick={()=>removeFromDeptArray('faculty',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.faculty||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{(c.image_url||c.photo) && <img src={c.image_url||c.photo} alt="" className="w-14 h-14 object-cover rounded-xl mr-3" />}<span className="flex-1">{c.name} {c.designation?'- '+c.designation:''} {c.qualification?'• '+c.qualification:''} {c.specialization?'• '+c.specialization:''}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('faculty',i,{name:c.name||'',designation:c.designation||'',qualification:c.qualification||'',specialization:c.specialization||'',image_url:c.image_url||c.photo||'/default-avatar.png'},setNewFaculty)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('faculty',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 
@@ -941,7 +949,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
   addToDeptArray('infrastructure',{...newInfra,image_url:img},()=>{setNewInfra({name:'',description:'',image_url:''});setInfraImageFile(null);});
 }} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button>
 </div>
-{(deptFormData.infrastructure||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{c.image_url && <img src={c.image_url} alt="" className="w-16 h-12 object-cover rounded-lg mr-3" />}<span className="flex-1">{c.name} {c.description?'- '+c.description:''}</span><button type="button" onClick={()=>removeFromDeptArray('infrastructure',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.infrastructure||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{c.image_url && <img src={c.image_url} alt="" className="w-16 h-12 object-cover rounded-lg mr-3" />}<span className="flex-1">{c.name} {c.description?'- '+c.description:''}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('infrastructure',i,c,setNewInfra)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('infrastructure',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 {deptModalTab==='activities' && <div>
@@ -957,7 +965,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
   addToDeptArray('activities',{...newActivity,image_url:img},()=>{setNewActivity({title:'',date:'',description:'',image_url:''});setActivityImageFile(null);});
 }} className="px-5 bg-[#001a66] text-white rounded-2xl font-black">Add</button>
 </div>
-{(deptFormData.activities||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{c.image_url && <img src={c.image_url} alt="" className="w-16 h-12 object-cover rounded-lg mr-3" />}<span className="flex-1">{c.title} {c.date?'- '+c.date:''}</span><button type="button" onClick={()=>removeFromDeptArray('activities',i)} className="text-red-600">Delete</button></div>))}
+{(deptFormData.activities||[]).map((c,i)=>(<div key={i} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl mt-2 font-bold text-sm">{c.image_url && <img src={c.image_url} alt="" className="w-16 h-12 object-cover rounded-lg mr-3" />}<span className="flex-1">{c.title} {c.date?'- '+c.date:''}</span><span className="flex gap-3"><button type="button" onClick={()=>startDeptEdit('activities',i,c,setNewActivity)} className="text-blue-600">Edit</button><button type="button" onClick={()=>removeFromDeptArray('activities',i)} className="text-red-600">Delete</button></span></div>))}
 </div>}
 
 {deptModalTab==='gallery' && <div>
@@ -976,7 +984,7 @@ const [isUploadingDeptGallery, setIsUploadingDeptGallery] = useState(false);
 </div>
 {deptGalleryFiles.length>0 && <p className="text-xs font-black text-blue-600 mt-2">{deptGalleryFiles.length} image(s) selected</p>}
 <div className="grid grid-cols-4 gap-3 mt-3">
-{(Array.isArray(deptFormData.gallery)?deptFormData.gallery:[]).map((c,i)=>{const src=typeof c==='string'?c:(c.image_url||c.media_url||c.url);return(<div key={i} className="bg-slate-50 p-2 rounded-xl">{src && <img src={src} alt="" className="w-full h-24 object-cover rounded-lg" />}<button type="button" onClick={()=>removeFromDeptArray('gallery',i)} className="text-red-600 font-black text-xs mt-2">Delete</button></div>);})}
+{(Array.isArray(deptFormData.gallery)?deptFormData.gallery:[]).map((c,i)=>{const src=typeof c==='string'?c:(c.image_url||c.media_url||c.url);return(<div key={i} className="bg-slate-50 p-2 rounded-xl">{src && <img src={src} alt="" className="w-full h-24 object-cover rounded-lg" />}<div className="flex gap-3 mt-2"><label className="text-blue-600 font-black text-xs cursor-pointer">Replace<input type="file" accept="image/*" className="hidden" onChange={async e=>{const f=e.target.files[0]; if(f) await handleUploadDeptFile(f,url=>setDeptFormData(prev=>{const g=[...(prev.gallery||[])]; g[i]={image_url:url}; return {...prev,gallery:g};}));}} /></label><button type="button" onClick={()=>removeFromDeptArray('gallery',i)} className="text-red-600 font-black text-xs">Delete</button></div></div>);})}
 </div>
 </div>}
 
